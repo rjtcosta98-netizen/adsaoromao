@@ -6,14 +6,11 @@ import {
   ChevronDown,
   Facebook,
   Handshake,
-  Heart,
   History,
-  Home,
   Instagram,
   Landmark,
   Menu,
   MessageCircle,
-  Newspaper,
   Phone,
   ShoppingBag,
   Trophy,
@@ -216,13 +213,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage }) => {
   const ligacao = (ativo: boolean) =>
     `rounded py-2 uppercase transition-colors ${ativo ? 'text-yellow-400' : 'text-white/90 hover:text-white'} ${FOCO}`;
 
-  const abas = [
-    { nome: 'Início', to: '/', icon: Home, ativo: activePage === 'home' },
-    { nome: 'Jogos', to: ROTA_JOGOS, icon: CalendarDays, ativo: activePage === 'equipas' },
-    { nome: 'Notícias', to: '/noticias', icon: Newspaper, ativo: activePage === 'noticias' },
-    { nome: 'Sócio', to: '/socios', icon: Heart, ativo: activePage === 'socios' },
-  ];
-
   return (
     <>
       <MatchBar />
@@ -283,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage }) => {
         <div
           id="menu-movel"
           style={{ top: topoMenu }}
-          className="fixed inset-x-0 bottom-[68px] z-[55] overflow-y-auto bg-navy-900 text-white lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-[55] overflow-y-auto bg-navy-900 text-white lg:hidden"
         >
           <div className="flex flex-col gap-7 px-5 pb-8 pt-6">
             <GrupoMovel titulo="Clube" entradas={CLUBE} onIr={() => setMenuAberto(false)} />
@@ -313,34 +303,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage }) => {
           </div>
         </div>
       )}
-
-      <nav
-        aria-label="Atalhos"
-        className="fixed inset-x-0 bottom-0 z-[60] flex h-[68px] items-stretch justify-around border-t border-white/[0.14] bg-navy-900 pb-1 shadow-[0_-10px_30px_rgba(1,11,28,0.35)] lg:hidden"
-      >
-        {abas.map(({ nome, to, icon: Icon, ativo }) => (
-          <Link
-            key={nome}
-            to={to}
-            onClick={() => setMenuAberto(false)}
-            aria-current={ativo ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center justify-center gap-[5px] text-[11px] font-semibold leading-none ${ativo && !menuAberto ? 'text-yellow-400' : 'text-white/[0.78]'} ${FOCO}`}
-          >
-            <Icon size={22} aria-hidden="true" />
-            {nome}
-          </Link>
-        ))}
-        <button
-          type="button"
-          onClick={alternarMenu}
-          aria-expanded={menuAberto}
-          aria-controls="menu-movel"
-          className={`flex flex-1 flex-col items-center justify-center gap-[5px] text-[11px] font-semibold leading-none ${menuAberto ? 'text-yellow-400' : 'text-white/[0.78]'} ${FOCO}`}
-        >
-          {menuAberto ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-          Menu
-        </button>
-      </nav>
     </>
   );
 };

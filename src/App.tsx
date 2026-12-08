@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { MaintenancePage } from '@/components/MaintenancePage';
-import { CarregarPagina, FimDoArranque, LoadingScreen, fecharArranque, primeiraEntrada } from '@/components/LoadingScreen';
+import { FimDoArranque, LoadingScreen, fecharArranque, primeiraEntrada } from '@/components/LoadingScreen';
 import { getPageRoute } from '@/lib/routes';
 
 // Pages — lazy loaded para reduzir o bundle inicial
@@ -126,12 +126,13 @@ function AppShell() {
 
   return (
     <>
-    <div className="min-h-screen font-sans bg-gray-50 pb-[68px] lg:pb-0 animate-fade-in">
+    <div className="min-h-screen font-sans bg-gray-50 animate-fade-in">
 
       <div className="relative z-[10]">
       <Navbar activePage={activePage} />
       <main>
-        <Suspense fallback={<CarregarPagina />}>
+        {/* Sem ecrã entre páginas: a navegação é uma transição (main.tsx) e, na primeira entrada, o #arranque cobre a espera */}
+        <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<HomePage onNavigate={navigate} />} />
             <Route path="/clube" element={<ClubPage />} />

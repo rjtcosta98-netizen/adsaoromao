@@ -7,15 +7,13 @@ import { CLUBE, ESTADIO, dataCurta, diaLongo, equipasDoJogo, horaCurta, proximos
  *
  * 1. Arranque (#arranque no index.html): o escudo sobre navy enquanto o
  *    JavaScript carrega, em todas as entradas. Os estilos ficam no <head> do
- *    index.html porque têm de pintar antes do CSS do site; `CarregarPagina`
- *    reaproveita de lá a classe `.arr-barra`.
+ *    index.html porque têm de pintar antes do CSS do site.
  * 2. Entrada (`LoadingScreen`): a primeira vez que o site abre numa aba. Dura
  *    3 s: os adeptos com os cachecóis enchem o ecrã, o lema «Juntos e Fortes»
  *    sobe em cima e, por baixo, desenrola-se uma faixa amarela, como um cachecol
  *    erguido na bancada, com o próximo jogo dos seniores (ou, sem jogo, o
  *    cachecol do clube); a barra enche e a cortina sobe e revela o site. Um
  *    toque ou uma tecla salta a espera.
- * 3. Página (`CarregarPagina`): enquanto o código de uma página ainda não chegou.
  */
 
 const DURACAO = 3000;
@@ -64,16 +62,6 @@ export const FimDoArranque: React.FC = () => {
   }, []);
   return null;
 };
-
-/** Enquanto chega o código de uma página; só aparece ao fim de 0,3 s, para não piscar */
-export const CarregarPagina: React.FC = () => (
-  <div role="status" aria-label="A carregar a página" className="grid min-h-[70vh] place-items-center bg-navy-950">
-    <div className="flex animate-[fade-in_0.2s_ease-out_0.3s_both] flex-col items-center gap-6">
-      <img src={LOGO_URL} alt="" width={64} height={63} className="h-[63px] w-16 object-contain" />
-      <span aria-hidden="true" className="arr-barra" />
-    </div>
-  </div>
-);
 
 /** Endereço do escudo de uma equipa: o do clube, o que vem com o jogo ou o da lista */
 const escudoDe = (nome: string, logo: string | null) => (nome === CLUBE ? LOGO_URL : (logo ?? TEAM_LOGOS[nome] ?? null));

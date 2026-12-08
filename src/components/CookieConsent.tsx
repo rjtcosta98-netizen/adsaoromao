@@ -33,7 +33,7 @@ export const CookieConsent: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-[68px] lg:bottom-0 left-0 right-0 z-[61] bg-navy-900 text-white p-4 md:p-6 border-t border-gold-400 shadow-2xl">
+    <div className="fixed bottom-0 left-0 right-0 z-[61] bg-navy-900 text-white p-4 md:p-6 border-t border-gold-400 shadow-2xl">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           
