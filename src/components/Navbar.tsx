@@ -1,200 +1,346 @@
-
-
-
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  Facebook,
+  Handshake,
+  Heart,
+  History,
+  Home,
+  Instagram,
+  Landmark,
+  Menu,
+  MessageCircle,
+  Newspaper,
+  Phone,
+  ShoppingBag,
+  Trophy,
+  UserPlus,
+  Users,
+  X,
+  Youtube,
+  type LucideIcon,
+} from 'lucide-react';
 import { LOGO_URL } from '../constants';
-import { Menu, X, Home, Trophy, Users, UserPlus, Heart, Handshake, Image, Phone, ShoppingBag, Newspaper } from 'lucide-react';
+import { epocaCurta } from '../lib/epoca';
+import { MatchBar, ROTA_JOGOS } from './MatchBar';
+import { Btn, Wrap } from './ui/kit';
 
 interface NavbarProps {
   activePage: string;
-  onNavigate: (page: string) => void;
-  onOpenCart: () => void;
-  cartCount: number;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOpenCart, cartCount }) => {
-  const [isOpen, setIsOpen] = useState(false);
+interface Entrada {
+  nome: string;
+  to: string;
+  descricao: string;
+  icon: LucideIcon;
+}
 
-  const handleNavClick = (page: string) => {
-    onNavigate(page);
-    setIsOpen(false);
+const CLUBE: Entrada[] = [
+  { nome: 'História e palmarés', to: '/clube#historia', descricao: 'Desde 10 de outubro de 1962', icon: History },
+  { nome: 'Órgãos sociais', to: '/clube#orgaos-sociais', descricao: 'Quem dirige o clube', icon: Landmark },
+  { nome: 'Estádio', to: '/clube#estadio', descricao: 'Estádio N.ª S.ª da Conceição', icon: Building2 },
+  { nome: 'Patrocinadores', to: '/patrocinadores', descricao: 'Quem apoia o clube e como ser parceiro', icon: Handshake },
+  { nome: 'Contactos', to: '/contactos', descricao: 'Secretaria, morada e quem trata de quê', icon: Phone },
+];
+
+const FUTEBOL: Entrada[] = [
+  { nome: 'Equipas', to: '/equipas', descricao: 'Seniores e os escalões de formação', icon: Users },
+  { nome: 'Jogos e classificação', to: ROTA_JOGOS, descricao: 'Calendário, resultados e tabela', icon: CalendarDays },
+  { nome: 'ADSR Cup', to: '/adsr-cup', descricao: 'O torneio de formação do clube', icon: Trophy },
+  { nome: `Inscrições ${epocaCurta()}`, to: '/inscricoes', descricao: 'Escalão pelo ano de nascimento e documentos', icon: UserPlus },
+];
+
+const ADEPTOS = [
+  { nome: 'Notícias', to: '/noticias' },
+  { nome: 'Galeria', to: '/galeria' },
+  { nome: 'Ser sócio', to: '/socios' },
+  { nome: 'Loja', to: '/loja' },
+];
+
+const SECOES_CLUBE = ['clube', 'patrocinadores', 'contactos'];
+const SECOES_FUTEBOL = ['equipas', 'adsr-cup', 'inscricoes'];
+
+export const WHATSAPP_URL = 'https://wa.me/351968966375';
+
+export const REDES = [
+  { nome: 'Facebook', href: 'https://facebook.com/adsaoromao', icon: Facebook },
+  { nome: 'Instagram', href: 'https://instagram.com/adsaoromao', icon: Instagram },
+  { nome: 'YouTube', href: 'https://www.youtube.com/@ADS%C3%83OROM%C3%83O', icon: Youtube },
+  { nome: 'TikTok', href: 'https://tiktok.com/@adsromao', icon: null },
+] as const;
+
+export const TikTokIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.93a8.2 8.2 0 0 0 4.78 1.52V7.01a4.84 4.84 0 0 1-1.02-.32z" />
+  </svg>
+);
+
+const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400';
+
+export const Brand: React.FC = () => (
+  <Link to="/" className={`flex shrink-0 items-center gap-3 rounded ${FOCO}`} aria-label="AD São Romão, página inicial">
+    <img src={LOGO_URL} alt="" className="h-10 w-10 object-contain lg:h-11 lg:w-11" width={44} height={44} />
+    <span>
+      <span className="block whitespace-nowrap font-display text-[17px] font-bold uppercase leading-none lg:text-[19px]">
+        AD São Romão
+      </span>
+      <span className="mt-1 block font-display text-[10px] font-bold leading-none tracking-[0.16em] text-yellow-400">
+        JUNTOS E FORTES
+      </span>
+    </span>
+  </Link>
+);
+
+/** Menu suspenso do desktop: abre ao passar o rato, ao clicar e pelo teclado */
+const Suspenso: React.FC<{
+  nome: string;
+  entradas: Entrada[];
+  ativo: boolean;
+  aberto: boolean;
+  onAbrir: () => void;
+  onFechar: () => void;
+}> = ({ nome, entradas, ativo, aberto, onAbrir, onFechar }) => {
+  const id = `menu-${nome.toLowerCase()}`;
+  return (
+    <div className="relative" onMouseEnter={onAbrir} onMouseLeave={onFechar}>
+      <button
+        type="button"
+        aria-expanded={aberto}
+        aria-controls={id}
+        onClick={aberto ? onFechar : onAbrir}
+        className={`flex items-center gap-1 rounded py-2 uppercase transition-colors ${ativo ? 'text-yellow-400' : 'text-white/90 hover:text-white'} ${FOCO}`}
+      >
+        {nome}
+        <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${aberto ? 'rotate-180' : ''}`} />
+      </button>
+      {aberto && (
+        <div id={id} className="absolute left-1/2 top-full z-[70] w-[430px] -translate-x-1/2 pt-3">
+          <ul className="flex flex-col rounded-[10px] bg-white p-2.5 normal-case tracking-normal shadow-[0_24px_60px_rgba(1,11,28,0.45)]">
+            {entradas.map(({ nome: titulo, to, descricao, icon: Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  onClick={onFechar}
+                  className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-3.5 rounded-lg px-3 py-[11px] transition-colors hover:bg-[#eef2f9] focus-visible:bg-[#eef2f9] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy-900"
+                >
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#e9eef8] text-navy-900">
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-display text-base font-semibold uppercase leading-tight text-navy-900">
+                      {titulo}
+                    </span>
+                    <span className="block font-sans text-[13px] text-mut">{descricao}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const GrupoMovel: React.FC<{ titulo: string; entradas: Pick<Entrada, 'nome' | 'to'>[]; onIr: () => void }> = ({ titulo, entradas, onIr }) => (
+  <div>
+    <h2 className="mb-1.5 font-display text-xs font-semibold uppercase leading-none tracking-[0.14em] text-yellow-400">
+      {titulo}
+    </h2>
+    <ul>
+      {entradas.map(({ nome, to }) => (
+        <li key={to}>
+          <Link
+            to={to}
+            onClick={onIr}
+            className={`block border-b border-white/10 py-3 font-display text-xl font-medium uppercase leading-none text-white ${FOCO}`}
+          >
+            {nome}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+export const Navbar: React.FC<NavbarProps> = ({ activePage }) => {
+  const [suspenso, setSuspenso] = useState<'clube' | 'futebol' | null>(null);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [topoMenu, setTopoMenu] = useState(64);
+  const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Qualquer navegação fecha os menus.
+  useEffect(() => {
+    setSuspenso(null);
+    setMenuAberto(false);
+  }, [location.pathname, location.hash]);
+
+  // Escape fecha; um clique fora fecha o suspenso.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSuspenso(null);
+        setMenuAberto(false);
+      }
+    };
+    const clique = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setSuspenso(null);
+    };
+    document.addEventListener('keydown', tecla);
+    document.addEventListener('mousedown', clique);
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      document.removeEventListener('mousedown', clique);
+    };
+  }, []);
+
+  // Com o menu móvel aberto, a página por trás não rola.
+  useEffect(() => {
+    document.body.style.overflow = menuAberto ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuAberto]);
+
+  // O menu móvel começa onde acaba a nav, que fica 42 px mais abaixo quando a faixa do jogo está à vista.
+  const alternarMenu = () => {
+    if (!menuAberto && navRef.current) setTopoMenu(navRef.current.getBoundingClientRect().bottom);
+    setMenuAberto((v) => !v);
   };
 
-  const navLinks = [
-    { name: 'INICIO', id: 'home', icon: Home },
-    { name: 'CLUBE', id: 'clube', icon: Trophy },
-    { name: 'ADSR CUP', id: 'adsr-cup', icon: Trophy },
-    { name: 'EQUIPAS', id: 'equipas', icon: Users },
-    { name: 'INSCRIÇÕES', id: 'inscricoes', icon: UserPlus }, 
-    { name: 'SÓCIOS', id: 'socios', icon: Heart },
-    { name: 'PATROCINADORES', id: 'patrocinadores', icon: Handshake },
-    { name: 'GALERIA', id: 'galeria', icon: Image },
-    { name: 'NOTÍCIAS', id: 'noticias', icon: Newspaper },
-    { name: 'CONTACTOS', id: 'contactos', icon: Phone },
+  const ligacao = (ativo: boolean) =>
+    `rounded py-2 uppercase transition-colors ${ativo ? 'text-yellow-400' : 'text-white/90 hover:text-white'} ${FOCO}`;
+
+  const abas = [
+    { nome: 'Início', to: '/', icon: Home, ativo: activePage === 'home' },
+    { nome: 'Jogos', to: ROTA_JOGOS, icon: CalendarDays, ativo: activePage === 'equipas' },
+    { nome: 'Notícias', to: '/noticias', icon: Newspaper, ativo: activePage === 'noticias' },
+    { nome: 'Sócio', to: '/socios', icon: Heart, ativo: activePage === 'socios' },
   ];
 
   return (
     <>
-    <nav className="sticky top-0 z-[60] bg-[#012d60] backdrop-blur-sm border-b border-navy-700 shadow-lg">
-      <div className="max-w-7xl mx-auto pl-2 pr-4 sm:pl-3 sm:pr-6 lg:pl-4 lg:pr-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo Section */}
-          <div 
-            className="flex-shrink-0 flex items-center gap-2 md:gap-3 cursor-pointer -ml-1"
-            onClick={() => handleNavClick('home')}
-          >
-            <img className="h-10 w-10 md:h-12 md:w-12 object-contain" src={LOGO_URL} alt="AD São Romão Logo" />
-            <div className="flex flex-col">
-              <span className="font-display font-bold text-base md:text-xl leading-none tracking-wider">AD SÃO ROMÃO</span>
-              <span className="text-yellow-400 text-[11px] md:text-xs font-bold tracking-[0.1em] md:tracking-[0.15em]">JUNTOS E FORTES</span>
-            </div>
+      <MatchBar />
+
+      <nav ref={navRef} aria-label="Principal" className="sticky top-0 z-[60] border-b border-white/[0.08] bg-navy-900 text-white">
+        <Wrap className="flex h-16 items-center gap-7 lg:h-[76px]">
+          <Brand />
+
+          <div className="ml-auto hidden items-center gap-[26px] font-display text-[14.5px] font-medium leading-none tracking-[0.05em] lg:flex">
+            <Suspenso
+              nome="Clube"
+              entradas={CLUBE}
+              ativo={SECOES_CLUBE.includes(activePage)}
+              aberto={suspenso === 'clube'}
+              onAbrir={() => setSuspenso('clube')}
+              onFechar={() => setSuspenso(null)}
+            />
+            <Suspenso
+              nome="Futebol"
+              entradas={FUTEBOL}
+              ativo={SECOES_FUTEBOL.includes(activePage)}
+              aberto={suspenso === 'futebol'}
+              onAbrir={() => setSuspenso('futebol')}
+              onFechar={() => setSuspenso(null)}
+            />
+            <Link to="/noticias" className={ligacao(activePage === 'noticias')}>Notícias</Link>
+            <Link to="/galeria" className={ligacao(activePage === 'galeria')}>Galeria</Link>
+            <Link to="/socios" className={ligacao(activePage === 'socios')}>Sócios</Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center justify-center flex-1 mx-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleNavClick(link.id)}
-                className={`${
-                  activePage === link.id 
-                    ? 'text-white border-b-2 border-white' 
-                    : 'text-gray-300 hover:text-white hover:border-b-2 hover:border-yellow-400'
-                } text-xs font-medium transition-all duration-200 py-2 px-2 xl:px-3 uppercase`}
-              >
-                {link.name}
-              </button>
-            ))}
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <Btn to="/loja" variant="outline" size="sm">
+              <ShoppingBag size={16} aria-hidden="true" />
+              Loja
+            </Btn>
+            <Btn to="/socios" size="sm">Ser sócio</Btn>
           </div>
 
-          {/* Right Section - Desktop */}
-          <div className="hidden lg:flex items-center space-x-4">
-            <button 
-              onClick={() => handleNavClick('loja')}
-              className="bg-yellow-400 hover:bg-yellow-500 text-navy-900 px-3 py-2 rounded-full font-bold text-xs transition-colors shadow-lg shadow-yellow-400/20 flex items-center gap-2"
-            >
-              <img 
-                src="https://cdn-img.zerozero.pt/img/logos/equipas/8062_imgbank.png" 
-                alt="ADSR Store" 
-                className="w-5 h-5"
-              />
-              ADSR STORE
-            </button>
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            <Link to="/loja" aria-label="Loja" className={`grid h-11 w-11 place-items-center rounded ${FOCO}`}>
+              <ShoppingBag size={22} aria-hidden="true" />
+            </Link>
             <button
-              onClick={onOpenCart}
-              className="relative text-white hover:text-yellow-400 p-2 rounded-full transition-colors"
-              aria-label="Abrir carrinho"
+              type="button"
+              onClick={alternarMenu}
+              aria-expanded={menuAberto}
+              aria-controls="menu-movel"
+              aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+              className={`grid h-11 w-11 place-items-center rounded ${FOCO}`}
             >
-              <ShoppingBag size={20} strokeWidth={2.5} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-navy-900">
-                  {cartCount}
-                </span>
-              )}
+              {menuAberto ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
             </button>
           </div>
+        </Wrap>
+      </nav>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden flex items-center gap-2">
-            <button
-              onClick={onOpenCart}
-              className="relative text-white hover:text-yellow-400 p-2 transition-colors"
-              aria-label="Abrir carrinho"
-            >
-              <ShoppingBag size={22} strokeWidth={2.5} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-navy-900">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-            <button 
-              onClick={() => setIsOpen(!isOpen)} 
-              className="text-white hover:text-yellow-400 p-2 transition-colors relative z-[70]"
-            >
-              {isOpen ? <X size={26} strokeWidth={2.5} /> : <Menu size={26} strokeWidth={2.5} />}
-            </button>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-      {/* Mobile Menu - Full Screen Overlay */}
-      {isOpen && (
-        <div 
-          className="lg:hidden fixed top-16 left-0 right-0 bottom-0 bg-gradient-to-b from-navy-900 via-navy-800 to-navy-900 z-[55] overflow-y-auto"
+      {menuAberto && (
+        <div
+          id="menu-movel"
+          style={{ top: topoMenu }}
+          className="fixed inset-x-0 bottom-[68px] z-[55] overflow-y-auto bg-navy-900 text-white lg:hidden"
         >
-          <div className="pb-8">
-            {/* Menu Items */}
-            <div className="px-4 pt-6 pb-8 space-y-3">
-              {navLinks.map((link, index) => {
-                const Icon = link.icon;
-                return (
-                  <button
-                    key={link.name}
-                    onClick={() => handleNavClick(link.id)}
-                    className={`w-full flex items-center gap-4 px-5 py-3 rounded-xl transition-all duration-300 group ${
-                      activePage === link.id
-                        ? 'bg-white/10 text-white shadow-lg'
-                        : 'text-gray-300 hover:bg-white/10 hover:text-white active:scale-95'
-                    }`}
-                    style={{
-                      animationDelay: `${index * 40}ms`,
-                      animation: 'slideIn 0.4s ease-out forwards'
-                    }}
+          <div className="flex flex-col gap-7 px-5 pb-8 pt-6">
+            <GrupoMovel titulo="Clube" entradas={CLUBE} onIr={() => setMenuAberto(false)} />
+            <GrupoMovel titulo="Futebol" entradas={FUTEBOL} onIr={() => setMenuAberto(false)} />
+            <GrupoMovel titulo="Adeptos" entradas={ADEPTOS} onIr={() => setMenuAberto(false)} />
+
+            <div className="flex flex-col gap-4 border-t border-white/[0.14] pt-6">
+              <Btn href={WHATSAPP_URL} variant="outline">
+                <MessageCircle size={17} aria-hidden="true" />
+                Falar no WhatsApp
+              </Btn>
+              <div className="flex gap-2.5">
+                {REDES.map(({ nome, href, icon: Icon }) => (
+                  <a
+                    key={nome}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={nome}
+                    className={`grid h-11 w-11 place-items-center rounded-md bg-white/[0.09] ${FOCO}`}
                   >
-                    <Icon size={24} strokeWidth={2} className={activePage === link.id ? 'text-white' : 'group-hover:scale-125 transition-transform'} />
-                    <span className={`font-bold text-base tracking-wide ${activePage === link.id ? 'text-white' : ''}`}>
-                      {link.name}
-                    </span>
-                    {activePage === link.id && (
-                      <div className="ml-auto w-2 h-2 bg-white rounded-full" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Store CTA */}
-            <div className="px-4 py-6 border-t-2 border-yellow-400/20">
-              <button 
-                onClick={() => handleNavClick('loja')}
-                className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-navy-900 px-6 py-4 rounded-xl font-bold text-base transition-all shadow-xl shadow-yellow-400/30 flex items-center justify-center gap-3 active:scale-95 hover:shadow-2xl"
-              >
-                <ShoppingBag size={22} strokeWidth={2.5} />
-                LOJA ONLINE
-              </button>
-            </div>
-
-            {/* Footer with Developer Credit */}
-            <div className="px-6 mt-6 pt-6 border-t border-white/10 pb-6">
-              {/* Developer Credit - Destacado */}
-              <a 
-                href="https://elementgroup.pt" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="group flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-navy-800/80 to-navy-900/80 border border-white/10 hover:border-yellow-400/40 rounded-2xl px-6 py-5 transition-all duration-300 mb-4"
-              >
-                <span className="text-blue-400 group-hover:text-yellow-400 transition-colors text-2xl font-mono font-bold">{'</>'}</span>
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-gray-500 text-[10px] uppercase tracking-[0.2em] font-medium">
-                    Desenvolvido por
-                  </span>
-                  <span className="font-bold text-white group-hover:text-yellow-400 transition-colors text-base tracking-wider">
-                    ELEMENTGROUP.PT
-                  </span>
-                </div>
-              </a>
-              
-              <p className="text-gray-500 text-[10px] text-center leading-relaxed">
-                AD São Romão © 2026 | Todos os direitos reservados
-              </p>
+                    {Icon ? <Icon size={18} aria-hidden="true" /> : <TikTokIcon />}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* CSS Animation is now in globals.css */}
+      <nav
+        aria-label="Atalhos"
+        className="fixed inset-x-0 bottom-0 z-[60] flex h-[68px] items-stretch justify-around border-t border-white/[0.14] bg-navy-900 pb-1 shadow-[0_-10px_30px_rgba(1,11,28,0.35)] lg:hidden"
+      >
+        {abas.map(({ nome, to, icon: Icon, ativo }) => (
+          <Link
+            key={nome}
+            to={to}
+            onClick={() => setMenuAberto(false)}
+            aria-current={ativo ? 'page' : undefined}
+            className={`flex flex-1 flex-col items-center justify-center gap-[5px] text-[11px] font-semibold leading-none ${ativo && !menuAberto ? 'text-yellow-400' : 'text-white/[0.78]'} ${FOCO}`}
+          >
+            <Icon size={22} aria-hidden="true" />
+            {nome}
+          </Link>
+        ))}
+        <button
+          type="button"
+          onClick={alternarMenu}
+          aria-expanded={menuAberto}
+          aria-controls="menu-movel"
+          className={`flex flex-1 flex-col items-center justify-center gap-[5px] text-[11px] font-semibold leading-none ${menuAberto ? 'text-yellow-400' : 'text-white/[0.78]'} ${FOCO}`}
+        >
+          {menuAberto ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          Menu
+        </button>
+      </nav>
     </>
   );
 };

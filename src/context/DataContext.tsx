@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, ReactNode, useMemo, useCallback } from 'react';
 import { LATEST_RESULTS, NEWS_ITEMS, PRODUCTS, UPCOMING_MATCHES } from '../constants';
 import { MatchResult, NewsItem, Product, CartItem } from '../types';
+import { useConteudo } from '../lib/conteudo';
 
 interface DataContextType {
   matches: MatchResult[];
@@ -8,6 +9,8 @@ interface DataContextType {
   news: NewsItem[];
   products: Product[];
   cartItems: CartItem[];
+  /** Notícias e peças publicadas na gestão ainda a chegar do Supabase */
+  aCarregarConteudo: boolean;
   updateMatch: (id: number, data: Partial<MatchResult>) => void;
   updateNews: (id: number, data: Partial<NewsItem>) => void;
   addNews: (item: Omit<NewsItem, 'id'>) => void;
@@ -29,6 +32,17 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [news, setNews] = useState<NewsItem[]>(NEWS_ITEMS);
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const remoto = useConteudo();
+
+  // O publicado na gestão entra antes das constantes; um id repetido fica com a constante
+  const newsJuntas = useMemo(
+    () => [...remoto.noticias.filter((r) => !news.some((n) => n.id === r.id)), ...news],
+    [remoto.noticias, news],
+  );
+  const productsJuntos = useMemo(
+    () => [...remoto.produtos.filter((r) => !products.some((p) => p.id === r.id)), ...products],
+    [remoto.produtos, products],
+  );
 
   const updateMatch = useCallback((id: number, data: Partial<MatchResult>) => {
     setMatches(prev => prev.map(m => m.id === id ? { ...m, ...data } : m));
@@ -104,11 +118,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const value = useMemo(() => ({
-    matches, upcomingMatches, news, products, cartItems,
+    matches, upcomingMatches, news: newsJuntas, products: productsJuntos, cartItems,
+    aCarregarConteudo: remoto.aCarregar,
     updateMatch, updateNews, addNews, deleteNews,
     updateProduct, addProduct, deleteProduct,
     addToCart, removeFromCart, updateCartItemQuantity, clearCart
-  }), [matches, upcomingMatches, news, products, cartItems,
+  }), [matches, upcomingMatches, newsJuntas, productsJuntos, cartItems, remoto.aCarregar,
     updateMatch, updateNews, addNews, deleteNews,
     updateProduct, addProduct, deleteProduct,
     addToCart, removeFromCart, updateCartItemQuantity, clearCart]);

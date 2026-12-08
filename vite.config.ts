@@ -39,7 +39,6 @@ export default defineConfig({
           if (id.includes('src/components/GalleryPage') || id.includes('src/components/GalleryAlbums') || id.includes('src/components/GalleryVideos')) return 'page-gallery';
           if (id.includes('src/components/StorePage') || id.includes('src/components/StoreCatalog') || id.includes('src/components/StoreHero')) return 'page-store';
           if (id.includes('src/components/ClubPage') || id.includes('src/components/ClubHistory') || id.includes('src/components/ClubTimeline') || id.includes('src/components/ClubMuseum')) return 'page-club';
-          if (id.includes('src/components/AdminDashboard')) return 'page-admin';
         },
       },
     },

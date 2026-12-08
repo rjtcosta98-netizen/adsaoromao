@@ -1,138 +1,188 @@
-
-
-
 import React from 'react';
-import { LOGO_URL } from '../constants';
-import { Facebook, Instagram, Youtube, MapPin, Phone, Mail } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronRight, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { EVENTO_COOKIES } from './CookieConsent';
+import { epocaCurta } from '../lib/epoca';
+import { ROTA_JOGOS } from './MatchBar';
+import { Brand, REDES, TikTokIcon, WHATSAPP_URL } from './Navbar';
+import { QuemApoia } from './QuemApoia';
+import { Btn, Wrap } from './ui/kit';
 
-interface FooterProps {
-  onNavigate?: (page: string) => void;
-}
+const COLUNAS = [
+  {
+    titulo: 'Clube',
+    ligacoes: [
+      { nome: 'História e palmarés', to: '/clube#historia' },
+      { nome: 'Órgãos sociais', to: '/clube#orgaos-sociais' },
+      { nome: 'Estádio', to: '/clube#estadio' },
+      { nome: 'Notícias', to: '/noticias' },
+      { nome: 'Galeria', to: '/galeria' },
+    ],
+  },
+  {
+    titulo: 'Futebol',
+    ligacoes: [
+      { nome: 'Seniores', to: '/equipas/seniores' },
+      { nome: 'Escalões de formação', to: '/equipas' },
+      { nome: 'Jogos e classificação', to: ROTA_JOGOS },
+      { nome: 'ADSR Cup', to: '/adsr-cup' },
+      { nome: `Inscrições ${epocaCurta()}`, to: '/inscricoes' },
+    ],
+  },
+  {
+    titulo: 'Adeptos',
+    ligacoes: [
+      { nome: 'Ser sócio', to: '/socios' },
+      { nome: 'Área de sócio', to: '/socios#area-de-socio' },
+      { nome: 'Loja', to: '/loja' },
+      { nome: 'Patrocinadores', to: '/patrocinadores' },
+    ],
+  },
+];
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const handleNavClick = (page: string) => {
-    if (onNavigate) {
-      onNavigate(page);
-    }
-    window.scrollTo({top: 0, left: 0, behavior: 'smooth'});
-  };
+const CONTACTOS = [
+  { icon: MapPin, linha: 'Praça de São Pedro, Nº1 A', nota: '6270-287 São Romão', href: undefined },
+  { icon: Phone, linha: '968 966 375', nota: 'Secretaria', href: 'tel:+351968966375' },
+  { icon: Mail, linha: 'geral@adsaoromao.pt', nota: 'Assuntos gerais', href: 'mailto:geral@adsaoromao.pt' },
+  { icon: Clock, linha: 'Seg a sex, 18h às 20h', nota: 'Sábado, 10h às 12h30', href: undefined },
+];
+
+const SELOS = [
+  {
+    nome: 'Entidade Formadora 3 estrelas',
+    entidade: 'FPF',
+    imagem: 'https://ik.imagekit.io/elementgroup/ADSR/Entidade%20Formadora%203%20Estrelas.png',
+  },
+  {
+    nome: 'Bandeira da Ética',
+    entidade: 'IPDJ',
+    imagem: 'https://ik.imagekit.io/elementgroup/ADSR/Bandeira%20da%20E%CC%81tica.png',
+  },
+];
+
+const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400';
+
+export const Footer: React.FC = () => {
+  const { pathname } = useLocation();
 
   return (
-    <footer className="bg-navy-900 pt-12 md:pt-20 pb-6 md:pb-10 border-t border-navy-800 text-white">
-      <div className="container mx-auto px-4">
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-12 mb-8 md:mb-16">
-          
-          {/* Column 1: Brand */}
-          <div className="space-y-4 md:space-y-6">
-            <img src={LOGO_URL} alt="AD São Romão" className="w-16 md:w-24 h-16 md:h-24 object-contain" loading="lazy" width={96} height={96} />
-            <p className="text-white/60 text-xs md:text-sm leading-relaxed">
-              O coração da Serra da Estrela bate aqui. <br/>
-              Desde 1962, a formar campeões e cidadãos.
-            </p>
-            <div className="flex space-x-2 md:space-x-4">
-              <a href="https://facebook.com/adsaoromao" className="w-8 md:w-10 h-8 md:h-10 rounded bg-navy-800 flex items-center justify-center hover:bg-blue-600 transition-colors">
-                <Facebook size={16} className="md:w-[18px] md:h-[18px]" />
-              </a>
-              <a href="https://instagram.com/adsaoromao" className="w-8 md:w-10 h-8 md:h-10 rounded bg-navy-800 flex items-center justify-center hover:bg-pink-600 transition-colors">
-                <Instagram size={16} className="md:w-[18px] md:h-[18px]" />
-              </a>
-              <a href="https://www.youtube.com/@ADS%C3%83OROM%C3%83O" className="w-8 md:w-10 h-8 md:h-10 rounded bg-navy-800 flex items-center justify-center hover:bg-red-600 transition-colors">
-                <Youtube size={16} className="md:w-[18px] md:h-[18px]" />
-              </a>
-              <a href="https://tiktok.com/@adsromao" target="_blank" rel="noopener noreferrer" className="w-8 md:w-10 h-8 md:h-10 rounded bg-navy-800 flex items-center justify-center hover:bg-black transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="md:w-[18px] md:h-[18px]">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.93a8.2 8.2 0 0 0 4.78 1.52V7.01a4.84 4.84 0 0 1-1.02-.32z"/>
-                </svg>
-              </a>
+    <>
+      {pathname !== '/patrocinadores' && <QuemApoia />}
+
+      <footer className="bg-navy-900 pb-[30px] pt-14 text-white">
+        <Wrap>
+          <div className="grid gap-x-7 gap-y-10 sm:grid-cols-3 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1.35fr]">
+            <div className="flex flex-col gap-[18px] sm:col-span-3 lg:col-span-1">
+              <Brand />
+              <p className="max-w-[34ch] text-sm leading-relaxed text-white/[0.74]">
+                O coração da Serra da Estrela bate aqui. Desde 1962, a formar campeões e cidadãos.
+              </p>
+              <div className="flex gap-2.5">
+                {REDES.map(({ nome, href, icon: Icon }) => (
+                  <a
+                    key={nome}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={nome}
+                    className={`grid h-10 w-10 place-items-center rounded-md bg-white/[0.09] transition-colors hover:bg-white/[0.16] ${FOCO}`}
+                  >
+                    {Icon ? <Icon size={18} aria-hidden="true" /> : <TikTokIcon />}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {COLUNAS.map(({ titulo, ligacoes }) => (
+              <nav key={titulo} aria-label={titulo}>
+                <h3 className="mb-4 font-display text-base font-bold uppercase leading-none tracking-[0.06em] text-yellow-400">
+                  {titulo}
+                </h3>
+                <ul className="flex flex-col gap-[11px] text-[14.5px]">
+                  {ligacoes.map(({ nome, to }) => (
+                    <li key={to}>
+                      <Link to={to} className={`rounded text-white/[0.84] transition-colors hover:text-white ${FOCO}`}>
+                        {nome}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+
+            <div className="sm:col-span-3 lg:col-span-1">
+              <h3 className="mb-4 font-display text-base font-bold uppercase leading-none tracking-[0.06em] text-yellow-400">
+                Contactos
+              </h3>
+              <ul className="flex flex-col gap-[13px] text-sm">
+                {CONTACTOS.map(({ icon: Icon, linha, nota, href }) => (
+                  <li key={linha} className="flex items-start gap-[11px]">
+                    <Icon size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-yellow-400" />
+                    <span>
+                      {href ? (
+                        <a href={href} className={`block rounded font-medium text-white hover:underline ${FOCO}`}>{linha}</a>
+                      ) : (
+                        <span className="block font-medium text-white">{linha}</span>
+                      )}
+                      <span className="block text-[12.5px] text-white/[0.66]">{nota}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          {/* Column 2: O Clube */}
-          <div>
-            <h4 className="font-display font-bold uppercase text-sm md:text-lg mb-3 md:mb-6 border-b-2 border-gold-400 inline-block pb-1">O Clube</h4>
-            <ul className="space-y-2 md:space-y-3 text-xs md:text-sm text-white/60">
-              <li><a href="/clube" className="hover:text-white transition-colors">História e Palmarés</a></li>
-              <li><a href="/socio" className="hover:text-white transition-colors">Área de Sócio</a></li>
-              <li><a href="/inscricoes" className="hover:text-white transition-colors">Recrutamento</a></li>
-
+          <div className="mt-10 flex flex-col justify-between gap-4 border-y border-white/[0.12] py-5 md:flex-row md:items-center">
+            <ul className="flex flex-col gap-x-[26px] gap-y-2.5 text-[13.5px] text-white/[0.88] sm:flex-row sm:flex-wrap">
+              {SELOS.map(({ nome, entidade, imagem }) => (
+                <li key={nome} className="flex items-center gap-2.5">
+                  <img src={imagem} alt="" loading="lazy" className="h-9 w-9 rounded bg-white object-contain p-0.5" />
+                  <span>
+                    <b className="font-semibold">{nome}</b> · {entidade}
+                  </span>
+                </li>
+              ))}
             </ul>
+            <Btn href={WHATSAPP_URL} variant="outline" size="sm" className="self-start md:self-auto">
+              <MessageCircle size={16} aria-hidden="true" />
+              Falar no WhatsApp
+            </Btn>
           </div>
 
-          {/* Column 3: Futebol */}
-          <div>
-            <h4 className="font-display font-bold uppercase text-sm md:text-lg mb-3 md:mb-6 border-b-2 border-gold-400 inline-block pb-1">Futebol</h4>
-            <ul className="space-y-2 md:space-y-3 text-xs md:text-sm text-white/60">
-              <li><a href="/equipas" className="hover:text-white transition-colors">Equipa Principal</a></li>
-              <li><a href="/equipas" className="hover:text-white transition-colors">Escalões de Formação</a></li>
-            </ul>
-          </div>
-
-          {/* Column 4: Contactos */}
-          <div>
-             <h4 className="font-display font-bold uppercase text-sm md:text-lg mb-3 md:mb-6 border-b-2 border-gold-400 inline-block pb-1">Contactos</h4>
-             <ul className="space-y-2 md:space-y-4 text-xs md:text-sm text-white/60">
-               <li className="flex items-start gap-2 md:gap-3">
-                 <MapPin className="text-gold-400 shrink-0 mt-0.5 md:mt-1 w-4 md:w-4" />
-                 <span>Praça de São Pedro, N°1 A<br/> 6270-287 São Romão</span>
-               </li>
-               <li className="flex items-center gap-2 md:gap-3">
-                 <Phone className="text-gold-400 shrink-0 w-4 md:w-4" />
-                 <span>+351 968 966 375</span>
-               </li>
-               <li className="flex items-center gap-2 md:gap-3">
-                 <Mail className="text-gold-400 shrink-0 w-4 md:w-4" />
-                 <span>geral@adsaoromao.pt</span>
-               </li>
-             </ul>
-          </div>
-
-        </div>
-
-        {/* Livro de Reclamações & Credits & Legal */}
-        <div className="border-t border-navy-800 mt-8 md:mt-12 pt-4 md:pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-4 text-[11px] md:text-xs text-white/45 flex-wrap">
-            {/* Left: Copyright */}
-            <p>&copy; 2026 ADSR. Todos os direitos reservados.</p>
-
-            {/* Center: Links Legais & Livro de Reclamações */}
-            <div className="flex items-center gap-2 md:gap-3 flex-wrap justify-center">
-              <a href="/privacidade" className="hover:text-white transition-colors">Privacidade</a>
-              <span className="text-white/30">•</span>
-              <a href="/termos" className="hover:text-white transition-colors">Termos</a>
-              <span className="text-white/30">•</span>
-              <a href="/cookies" className="hover:text-white transition-colors">Cookies</a>
-              <span className="text-white/30">•</span>
-              <a 
-                href="https://www.livroreclamacoes.pt" 
+          <div className="mt-[22px] flex flex-col justify-between gap-x-6 gap-y-3 text-[13px] text-white/[0.62] lg:flex-row lg:items-center">
+            <span>© {new Date().getFullYear()} Associação Desportiva de São Romão</span>
+            <span className="flex flex-wrap gap-x-4 gap-y-1.5">
+              <Link to="/privacidade" className={`rounded hover:text-white ${FOCO}`}>Privacidade</Link>
+              <Link to="/termos" className={`rounded hover:text-white ${FOCO}`}>Termos</Link>
+              <Link to="/cookies" className={`rounded hover:text-white ${FOCO}`}>Cookies</Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(EVENTO_COOKIES))}
+                className={`rounded hover:text-white ${FOCO}`}
+              >
+                Preferências de cookies
+              </button>
+              <a
+                href="https://www.livroreclamacoes.pt"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-gold-400 hover:text-gold-300 transition-colors font-bold"
-                title="Livro de Reclamações Eletrónico"
+                className={`flex items-center gap-1 rounded font-semibold text-yellow-400 hover:underline ${FOCO}`}
               >
-                Reclamações
+                Livro de Reclamações
+                <ChevronRight size={13} aria-hidden="true" />
               </a>
-            </div>
-
-            {/* Right: Developer Credits - Destacado */}
-            <a 
-              href="https://elementgroup.pt" 
-              target="_blank" 
+            </span>
+            <a
+              href="https://elementgroup.pt"
+              target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 bg-gradient-to-r from-blue-600/20 to-purple-600/20 hover:from-blue-600/30 hover:to-purple-600/30 border border-blue-500/30 hover:border-gold-400/50 rounded-full px-4 py-2 transition-all duration-300"
+              className={`rounded hover:text-white ${FOCO}`}
             >
-              <span className="text-blue-400 group-hover:text-gold-400 transition-colors text-sm font-mono font-bold">{'</>'}</span>
-              <span className="text-white/60 group-hover:text-white transition-colors text-xs font-medium">
-                Desenvolvido por
-              </span>
-              <span className="font-bold text-white group-hover:text-gold-400 transition-colors text-xs tracking-wide">
-                ELEMENTGROUP.PT
-              </span>
+              Site por Element Group
             </a>
           </div>
-        </div>
-
-      </div>
-    </footer>
+        </Wrap>
+      </footer>
+    </>
   );
 };

@@ -1,0 +1,5 @@
+# Cabeçalhos da Cloudflare Pages (os [[headers]] do netlify.toml não se aplicam aqui).
+# Nenhuma página do site se abre dentro de outro site: protege a gestão contra clickjacking.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'

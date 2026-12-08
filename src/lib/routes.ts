@@ -10,7 +10,6 @@ export const ROUTE_MAP: Record<string, string> = {
   noticias: '/noticias',
   contactos: '/contactos',
   loja: '/loja',
-  admin: '/admin',
   privacidade: '/privacidade',
   termos: '/termos',
   cookies: '/cookies',

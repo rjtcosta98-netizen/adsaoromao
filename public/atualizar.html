@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Página de serviço: abre-se pelo link que o instalador do PC mostra (scripts/instalar-servico.ps1) -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#032d61" />
+  <title>Atualizar jogos · AD São Romão</title>
+  <link rel="icon" href="https://cdn-img.staticzz.com/img/logos/equipas/8062_imgbank.png" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #032d61;
+      color: #fff;
+      font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    main { width: min(100% - 40px, 420px); display: flex; flex-direction: column; gap: 16px; padding: 32px 0; }
+    h1 { margin: 0; font-size: 26px; text-transform: uppercase; letter-spacing: 0.02em; }
+    p { margin: 0; }
+    button {
+      font: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #ffd700;
+      color: #032d61;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #mensagem { min-height: 1.45em; font-weight: 600; }
+    .estado { display: flex; flex-direction: column; gap: 8px; background: #021a3c; border-radius: 10px; padding: 14px 16px; }
+    #erro { white-space: pre-wrap; word-break: break-word; font: 13px/1.4 ui-monospace, Consolas, monospace; color: #ffe04d; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Jogos e tabelas</h1>
+    <button id="botao" type="button" disabled>Atualizar agora</button>
+    <p id="mensagem" role="status" aria-live="polite"></p>
+    <section class="estado" aria-label="Estado da sincronização">
+      <p id="pc">A ver o estado…</p>
+      <p id="ultimo"></p>
+      <p id="erro" hidden></p>
+    </section>
+  </main>
+
+  <script>
+    // Chave anon pública do site (src/lib/supabase.ts): só chega às duas funções, e estas pedem a chave do botão.
+    const RPC = 'https://hwfgehcmvggpdskrbzja.supabase.co/rest/v1/rpc/';
+    const ANON =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3ZmdlaGNtdmdncGRza3JiemphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5NTY0MTIsImV4cCI6MjA4NzUzMjQxMn0.AXcKCAvC-GeR8AlaokgVr2byX9PgcYwdexbMotrJK8g';
+    const GUARDADA = 'adsr-sync-chave';
+    const ESPERA_MIN = 30; // o mesmo intervalo de pedir_sync
+
+    // O link traz a chave depois do #, que nunca vai ao servidor. Fica na barra para o atalho do
+    // ecrã principal a levar (no iPhone o atalho não vê o localStorage do Safari, que o apaga ao fim de 7 dias).
+    const doLink = new URLSearchParams(location.hash.slice(1)).get('chave');
+    if (doLink) localStorage.setItem(GUARDADA, doLink);
+    const chave = localStorage.getItem(GUARDADA);
+
+    const $ = (id) => document.getElementById(id);
+    const quando = (ms) =>
+      new Date(ms).toLocaleString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const hora = (ms) => new Date(ms).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    const ESTADOS = {
+      pendente: 'na fila, à espera do PC',
+      a_correr: 'a correr no PC',
+      feito: 'concluída',
+      falhou: 'falhou',
+    };
+
+    let pcLigado = false;
+    let relogio;
+
+    async function rpc(nome) {
+      const res = await fetch(RPC + nome, {
+        method: 'POST',
+        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_chave: chave }),
+      });
+      if (!res.ok) throw new Error('O Supabase respondeu ' + res.status + '. Tenta outra vez daqui a pouco.');
+      return res.json();
+    }
+
+    function mostrar(r) {
+      clearTimeout(relogio);
+      if (r.erro === 'chave') {
+        $('pc').textContent = 'Chave errada, ou o serviço ainda não arrancou no PC. Abre outra vez o link que o PC mostrou ao instalar.';
+        $('botao').disabled = true;
+        return;
+      }
+
+      const visto = r.pc_visto_em ? Date.parse(r.pc_visto_em) : null;
+      pcLigado = visto !== null && Date.now() - visto < 3 * 60000;
+      $('pc').textContent = pcLigado
+        ? 'PC ligado.'
+        : visto
+          ? 'PC sem sinal desde ' + quando(visto) + '. Um pedido fica na fila até ele voltar.'
+          : 'O PC ainda não deu sinal.';
+
+      const p = r.pedido;
+      $('ultimo').textContent = p
+        ? 'Última atualização ' + (p.origem === 'automatico' ? 'automática' : 'pedida aqui') + ', ' +
+          quando(Date.parse(p.pedido_em)) + ': ' + ESTADOS[p.estado] +
+          (p.terminado_em ? ' às ' + hora(Date.parse(p.terminado_em)) : '') + '.'
+        : 'Ainda não houve atualizações.';
+      $('erro').hidden = !p?.erro;
+      $('erro').textContent = p?.erro ?? '';
+
+      const ativo = p && (p.estado === 'pendente' || p.estado === 'a_correr');
+      $('botao').disabled = Boolean(ativo);
+      if (ativo) relogio = setTimeout(atualizar, 10000);
+    }
+
+    async function atualizar() {
+      try {
+        mostrar(await rpc('estado_sync'));
+      } catch (e) {
+        $('mensagem').textContent = e.message;
+      }
+    }
+
+    $('botao').addEventListener('click', async () => {
+      $('botao').disabled = true;
+      $('mensagem').textContent = 'A enviar o pedido…';
+      try {
+        const r = await rpc('pedir_sync');
+        mostrar(r);
+        const p = r.pedido;
+        $('mensagem').textContent = r.erro
+          ? ''
+          : r.aceite
+            ? pcLigado ? 'Pedido enviado. O PC começa dentro de um minuto.' : 'Pedido na fila. O PC corre-o quando voltar a ligar.'
+            : r.motivo === 'espera'
+              ? 'A última atualização acabou há menos de ' + ESPERA_MIN + ' min. Podes pedir outra às ' +
+                hora(Date.parse(p.terminado_em ?? p.iniciado_em ?? p.pedido_em) + ESPERA_MIN * 60000) + '.'
+              : 'Já há uma atualização ' + ESTADOS[r.motivo] + '.';
+      } catch (e) {
+        $('mensagem').textContent = e.message;
+        $('botao').disabled = false;
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && chave) atualizar();
+    });
+
+    if (chave) atualizar();
+    else $('pc').textContent = 'Falta a chave: abre o link que o PC mostrou ao instalar o serviço.';
+  </script>
+</body>
+</html>

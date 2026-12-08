@@ -12,11 +12,14 @@
  *
  * Ou, com as variáveis em .env.local:
  *   npm run sync
+ *
+ * No Windows corre a pedido do telemóvel e de 12 em 12 h através do serviço
+ * scripts/servico-sync.mjs (instalação: scripts/instalar-servico.ps1).
  */
 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,7 +33,8 @@ try {
   // Sem .env.local: conta-se com as variáveis já definidas no ambiente.
 }
 
-process.env.SUPABASE_URL ??= process.env.VITE_SUPABASE_URL ?? '';
+// O projeto do site (src/lib/supabase.ts): sem .env.local, o URL vazio só rebentava ao gravar.
+process.env.SUPABASE_URL ||= process.env.VITE_SUPABASE_URL || 'https://hwfgehcmvggpdskrbzja.supabase.co';
 
 if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error(
@@ -40,8 +44,9 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
+// Em URL: no Windows um caminho absoluto ("C:\...") é lido como esquema "c:" e o import falha.
 const { sincronizar } = await import(
-  resolve(RAIZ, 'scripts/lib/sync.ts')
+  pathToFileURL(resolve(RAIZ, 'scripts/lib/sync.ts')).href
 );
 
 try {
@@ -51,6 +56,11 @@ try {
   console.log(`  jogos:          ${r.jogos} (removidos ${r.removidos.jogos})`);
   console.log(`  duração:        ${(r.duracao_ms / 1000).toFixed(1)}s`);
   if (r.avisos.length) console.log('  avisos:\n    ' + r.avisos.join('\n    '));
+  // Código 2: o serviço do PC (scripts/lib/servico.ts) mostra então «falhou» no telemóvel, com esta linha.
+  if (!r.fpf) {
+    console.error('A recolha FPF falhou: só o zerozero foi atualizado, os escalões FPF ficaram como estavam.');
+    process.exitCode = 2;
+  }
 } catch (err) {
   console.error('Sincronização falhou:', err.message);
   process.exit(1);

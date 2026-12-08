@@ -36,6 +36,60 @@ const NEWS_ITEMS = [
   },
 ];
 
+// Notícias publicadas na gestão (/adsromaoadmingestao): lidas da tabela `noticias`
+// com a chave anon. O RLS só deixa ler as publicadas.
+const SUPABASE_URL = 'https://hwfgehcmvggpdskrbzja.supabase.co';
+const SUPABASE_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3ZmdlaGNtdmdncGRza3JiemphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5NTY0MTIsImV4cCI6MjA4NzUzMjQxMn0.AXcKCAvC-GeR8AlaokgVr2byX9PgcYwdexbMotrJK8g';
+
+interface Noticia {
+  id: number;
+  category: string;
+  title: string;
+  date: string;
+  excerpt: string;
+  imageUrl: string;
+}
+
+/** O resumo dos cartões do site: o primeiro parágrafo, cortado perto dos 200 caracteres */
+function resumo(texto: string): string {
+  const primeiro = (texto.split(/\n\s*\n/)[0] ?? '').replace(/\s+/g, ' ').trim();
+  if (primeiro.length <= 220) return primeiro;
+  const corte = primeiro.slice(0, 200);
+  return `${corte.slice(0, corte.lastIndexOf(' ')).replace(/[\s.,;:!?-]+$/, '')}…`;
+}
+
+async function noticiaPublicada(id: number): Promise<Noticia | null> {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/noticias?id=eq.${id}&publicada=eq.true&select=id,titulo,texto,categoria,data,fotos`,
+      {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        signal: AbortSignal.timeout(4000),
+      },
+    );
+    if (!res.ok) return null;
+    const [linha] = (await res.json()) as { id: number; titulo: string; texto: string; categoria: string; data: string; fotos: string[] }[];
+    if (!linha || !linha.fotos?.length) return null;
+    const caminho = linha.fotos[0].split('/').map(encodeURIComponent).join('/');
+    return {
+      id: linha.id,
+      category: linha.categoria,
+      title: linha.titulo,
+      date: linha.data,
+      excerpt: resumo(linha.texto),
+      imageUrl: `${SUPABASE_URL}/storage/v1/object/public/conteudo/${caminho}`,
+    };
+  } catch {
+    // Sem resposta: o crawler recebe a página normal do site
+    return null;
+  }
+}
+
+// O texto das notícias vai para atributos e para o corpo do HTML
+const escapar = (texto: string) =>
+  texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 const SOCIAL_CRAWLERS = [
   'facebookexternalhit',
   'Facebot',
@@ -68,14 +122,22 @@ export default async (request: Request) => {
   }
 
   const newsId = parseInt(match[1], 10);
-  const news = NEWS_ITEMS.find((item) => item.id === newsId);
+  const encontrada: Noticia | null = NEWS_ITEMS.find((item) => item.id === newsId) ?? (await noticiaPublicada(newsId));
 
-  if (!news) {
+  if (!encontrada) {
     return;
   }
 
+  const news = {
+    ...encontrada,
+    title: escapar(encontrada.title),
+    excerpt: escapar(encontrada.excerpt),
+    imageUrl: escapar(encontrada.imageUrl),
+    date: escapar(encontrada.date),
+    category: escapar(encontrada.category),
+  };
   const pageUrl = `https://www.adsaoromao.pt/noticias/${news.id}`;
-  const description = news.excerpt.substring(0, 200);
+  const description = escapar(encontrada.excerpt.substring(0, 200));
 
   const html = `<!DOCTYPE html>
 <html lang="pt-PT">

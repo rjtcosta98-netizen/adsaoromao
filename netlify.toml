@@ -27,5 +27,5 @@
   function = "og-news"
 
 [[edge_functions]]
-  path = "/api/vote-player"
-  function = "vote-player"
+  path = "/adsr-cup"
+  function = "og-cup"

@@ -1,15 +1,16 @@
-
-
-
 import React from 'react';
-import { ContactsHero } from './ContactsHero';
-import { ContactsContent } from './ContactsContent';
+import { TopoContactos } from './contactos/TopoContactos';
+import { Assuntos } from './contactos/Assuntos';
+import { SedeSocial } from './contactos/SedeSocial';
+import { Formulario } from './contactos/Formulario';
 
 export const ContactsPage: React.FC = () => {
   return (
     <>
-      <ContactsHero />
-      <ContactsContent />
+      <TopoContactos />
+      <Assuntos />
+      <SedeSocial />
+      <Formulario />
     </>
   );
 };

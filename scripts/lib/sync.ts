@@ -37,6 +37,8 @@ export interface Resultado {
   removidos: { classificacoes: number; jogos: number };
   avisos: string[];
   duracao_ms: number;
+  /** false se a recolha FPF falhou por inteiro e ficaram os dados FPF anteriores */
+  fpf: boolean;
 }
 
 function headers(extra: Record<string, string> = {}) {
@@ -192,6 +194,7 @@ export async function sincronizar(origem = 'cron'): Promise<Resultado> {
     removidos: { classificacoes: removidosClass, jogos: removidosJogos },
     avisos: recolha.avisos,
     duracao_ms: Date.now() - inicio,
+    fpf: fpf !== null,
   };
 
   await registar(origem, resultado, null);

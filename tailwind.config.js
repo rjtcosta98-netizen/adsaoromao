@@ -33,6 +33,9 @@ export default {
           900: '#4A3604',
         },
         'ink': '#010B1C',
+        // Kit Nova Época: texto secundário e linhas sobre fundo claro
+        'mut': '#4a5873',
+        'line': '#dfe5ef',
         'paper': '#FFFFFF',
         'bone': {
           DEFAULT: '#F4F6FA',
@@ -53,6 +56,8 @@ export default {
         'loading-progress': 'loading-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards',
         'slide-left': 'slide-left 0.8s ease-out forwards',
         'slide-right': 'slide-right 0.8s ease-out forwards',
+        // Faixa de patrocinadores do rodapé: a duração vem da largura (QuemApoia.tsx)
+        'faixa': 'faixa var(--dur, 60s) linear infinite',
       },
       keyframes: {
         'fade-in': {
@@ -80,6 +85,10 @@ export default {
         'slide-right': {
           '0%': { width: '0' },
           '100%': { width: '32px' },
+        },
+        // Duas voltas iguais: recuar meia largura deixa a segunda onde estava a primeira
+        'faixa': {
+          to: { transform: 'translateX(-50%)' },
         },
       },
     },

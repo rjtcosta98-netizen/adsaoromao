@@ -1,14 +1,11 @@
-import { Routes, Route, useLocation, useNavigate as useRouterNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate as useRouterNavigate } from 'react-router-dom';
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { DataProvider, useData } from '@/context/DataContext';
+import { DataProvider } from '@/context/DataContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { StoreCart } from '@/components/StoreCart';
-import { CheckoutForm } from '@/components/CheckoutForm';
-import { WhatsAppWidget } from '@/components/WhatsAppWidget';
 import { CookieConsent } from '@/components/CookieConsent';
-import { LoadingScreen } from '@/components/LoadingScreen';
 import { MaintenancePage } from '@/components/MaintenancePage';
+import { CarregarPagina, FimDoArranque, LoadingScreen, fecharArranque, primeiraEntrada } from '@/components/LoadingScreen';
 import { getPageRoute } from '@/lib/routes';
 
 // Pages — lazy loaded para reduzir o bundle inicial
@@ -24,12 +21,11 @@ const NewsPage         = lazy(() => import('@/components/NewsPage').then(m => ({
 const NewsDetailWrapper = lazy(() => import('@/pages/NewsDetailWrapper').then(m => ({ default: m.NewsDetailWrapper })));
 const ContactsPage     = lazy(() => import('@/components/ContactsPage').then(m => ({ default: m.ContactsPage })));
 const StorePage        = lazy(() => import('@/components/StorePage').then(m => ({ default: m.StorePage })));
-const AdminDashboard   = lazy(() => import('@/components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const PrivacyPolicyPage = lazy(() => import('@/components/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsPage        = lazy(() => import('@/components/TermsPage').then(m => ({ default: m.TermsPage })));
-const VotingPage       = lazy(() => import('@/pages/VotingPage').then(m => ({ default: m.VotingPage })));
 const AdsRCupPage      = lazy(() => import('@/pages/AdsRCupPage').then(m => ({ default: m.AdsRCupPage })));
 const CookiePolicyPage = lazy(() => import('@/components/CookiePolicyPage').then(m => ({ default: m.CookiePolicyPage })));
+const GestaoApp        = lazy(() => import('@/gestao/GestaoApp'));
 
 // ══════════════════════════════════════════════════════════
 //  MODO MANUTENÇÃO — Alterar para false para desativar
@@ -39,12 +35,7 @@ const MAINTENANCE_MODE = false;
 
 
 function AppShell() {
-  const [loading, setLoading] = useState(true);
   const [maintenanceActive, setMaintenanceActive] = useState(MAINTENANCE_MODE);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [previousCartLength, setPreviousCartLength] = useState(0);
-  const { cartItems, removeFromCart, updateCartItemQuantity, clearCart } = useData();
   const location = useLocation();
   const routerNavigate = useRouterNavigate();
 
@@ -55,8 +46,18 @@ function AppShell() {
   }, [routerNavigate]);
 
   const pathname = location.pathname;
-  const isAdmin = pathname === '/admin';
   const isMaintenance = pathname === '/manutencao';
+  const isGestao = pathname === '/adsromaoadmingestao' || pathname.startsWith('/adsromaoadmingestao/');
+
+  // Ecrã de entrada: só na primeira vez que o site abre nesta aba, e nunca na manutenção
+  const [entrada, setEntrada] = useState(() => !MAINTENANCE_MODE && !isMaintenance && primeiraEntrada());
+  const fimEntrada = useCallback(() => setEntrada(false), []);
+
+  // A manutenção não passa pelo Suspense das páginas: o arranque fecha logo
+  const semPaginas = isMaintenance || maintenanceActive;
+  useEffect(() => {
+    if (semPaginas) fecharArranque();
+  }, [semPaginas]);
 
   // Desliga a restauração de scroll do browser — nós controlamos a posição.
   useEffect(() => {
@@ -66,10 +67,31 @@ function AppShell() {
   }, []);
 
   // Cada rota abre sempre no topo, independentemente de como se navegou
-  // (links, botão voltar/avançar, navegação programática).
+  // (links, botão voltar/avançar, navegação programática). Com âncora
+  // (/clube#estadio), desce até ela; as páginas carregam em lazy, por isso
+  // espera pelo elemento até 2 s antes de desistir.
+  const hash = location.hash;
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      // «%» mal formado no endereço: procura o id tal como vem
+    }
+    if (!id) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    let tentativas = 0;
+    let timer = 0;
+    const procurar = () => {
+      const alvo = document.getElementById(id);
+      if (alvo) alvo.scrollIntoView({ block: 'start' });
+      else if (tentativas++ < 40) timer = window.setTimeout(procurar, 50);
+    };
+    procurar();
+    return () => window.clearTimeout(timer);
+  }, [pathname, hash]);
 
   // Handler para quando o countdown terminar e o site for lançado
   const handleSiteLaunch = useCallback(() => {
@@ -77,27 +99,10 @@ function AppShell() {
     routerNavigate('/');
   }, [routerNavigate]);
 
-  useEffect(() => {
-    if (maintenanceActive || isMaintenance) {
-      setLoading(false);
-      return;
-    }
-    const timer = setTimeout(() => setLoading(false), 3000);
-    return () => clearTimeout(timer);
-  }, [maintenanceActive, isMaintenance]);
-
-  // Auto open cart when item added
-  useEffect(() => {
-    if (cartItems.length > previousCartLength && cartItems.length > 0) {
-      setIsCartOpen(true);
-    }
-    setPreviousCartLength(cartItems.length);
-  }, [cartItems.length, previousCartLength]);
 
 
-
-  // Modo manutenção ativo — mostrar coming soon em todas as páginas (exceto admin)
-  if (maintenanceActive && !isAdmin) {
+  // Modo manutenção ativo — mostrar coming soon em todas as páginas (exceto a gestão)
+  if (maintenanceActive && !isGestao) {
     return <MaintenancePage onLaunch={handleSiteLaunch} />;
   }
 
@@ -105,53 +110,33 @@ function AppShell() {
     return <MaintenancePage onLaunch={handleSiteLaunch} />;
   }
 
-  if (isAdmin) {
+  // Gestão pelo telemóvel: ecrã próprio, sem a navegação nem o rodapé do site
+  if (isGestao) {
     return (
-      <div className="min-h-screen font-sans bg-gray-50">
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/admin" element={<AdminDashboard onLogout={() => routerNavigate('/')} />} />
-          </Routes>
-        </Suspense>
-      </div>
+      <Suspense fallback={<div className="min-h-screen bg-navy-950" />}>
+        <Routes>
+          <Route path="/adsromaoadmingestao/*" element={<GestaoApp />} />
+        </Routes>
+        <FimDoArranque />
+      </Suspense>
     );
   }
-
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
-  const handleCheckout = () => {
-    setIsCartOpen(false);
-    setIsCheckoutOpen(true);
-  };
-
-  const handleCheckoutClose = () => {
-    setIsCheckoutOpen(false);
-    clearCart();
-  };
-
-  const total = cartItems.reduce((sum, item) => sum + (parseFloat(String(item.price).replace('€', '')) * item.quantity), 0);
-  const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   const activePage = pathname === '/' ? 'home' : pathname.slice(1).split('/')[0];
 
   return (
-    <div className="min-h-screen font-sans bg-gray-50 animate-fade-in">
+    <>
+    <div className="min-h-screen font-sans bg-gray-50 pb-[68px] lg:pb-0 animate-fade-in">
 
       <div className="relative z-[10]">
-      <Navbar
-        activePage={activePage}
-        onNavigate={navigate}
-        onOpenCart={() => setIsCartOpen(true)}
-        cartCount={cartCount}
-      />
+      <Navbar activePage={activePage} />
       <main>
-        <Suspense fallback={null}>
+        <Suspense fallback={<CarregarPagina />}>
           <Routes>
             <Route path="/" element={<HomePage onNavigate={navigate} />} />
             <Route path="/clube" element={<ClubPage />} />
             <Route path="/equipas" element={<TeamsPage />} />
+            <Route path="/equipas/:escalao" element={<TeamsPage />} />
             <Route path="/inscricoes" element={<RegistrationPage />} />
             <Route path="/socios" element={<MembershipPage />} />
             <Route path="/patrocinadores" element={<SponsorsPage />} />
@@ -164,33 +149,20 @@ function AppShell() {
             <Route path="/privacidade" element={<PrivacyPolicyPage />} />
             <Route path="/termos" element={<TermsPage />} />
             <Route path="/cookies" element={<CookiePolicyPage />} />
-            <Route path="/votacao" element={<VotingPage />} />
+            {/* As votações acabaram: quem traz uma ligação antiga vai para o início */}
+            <Route path="/votacao" element={<Navigate to="/" replace />} />
             <Route path="/adsr-cup" element={<AdsRCupPage />} />
           </Routes>
+          <FimDoArranque />
         </Suspense>
       </main>
 
-      <StoreCart
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onRemove={removeFromCart}
-        onUpdateQuantity={updateCartItemQuantity}
-        onCheckout={handleCheckout}
-      />
-
-      <CheckoutForm
-        isOpen={isCheckoutOpen}
-        onClose={handleCheckoutClose}
-        items={cartItems}
-        total={total}
-      />
-
-      <Footer onNavigate={navigate} />
-      <WhatsAppWidget />
+      <Footer />
       <CookieConsent />
       </div>
     </div>
+    {entrada && <LoadingScreen onFim={fimEntrada} />}
+    </>
   );
 }
 

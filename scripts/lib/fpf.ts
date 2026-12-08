@@ -55,7 +55,7 @@ export const ehADSR = (nome: string) => /\bS\.?\s*Rom[ãa]o\b/i.test(nome);
 
 // ── Nomes e logos ─────────────────────────────────────────────
 
-const CDN = 'https://cdn-img.zerozero.pt/img/logos/equipas';
+const CDN = 'https://cdn-img.staticzz.com/img/logos/equipas';
 
 /**
  * A FPF não publica logos e escreve os nomes em "Title Case" administrativo
@@ -66,7 +66,7 @@ const CDN = 'https://cdn-img.zerozero.pt/img/logos/equipas';
 const EQUIPAS: Record<string, { nome: string; logo: string | null }> = {
   'Ad Fornos Algodres': { nome: 'Fornos de Algodres', logo: `${CDN}/3583_imgbank_1740563759.png` },
   'Ad Manteigas': { nome: 'Manteigas', logo: `${CDN}/6837_imgbank_1700843250.png` },
-  'Adrc Aguiar Beira': { nome: 'Aguiar da Beira', logo: `${CDN}/3546_imgbank.png` },
+  'Adrc Aguiar Beira': { nome: 'Aguiar da Beira', logo: `${CDN}/3546_imgbank_1791364438.png` },
   'Ass. Gaudella Ed Gouveia': { nome: 'ED Gouveia', logo: `${CDN}/19007_imgbank.png` },
   'C.D Gouveia - Futebol Sad': { nome: 'CD Gouveia', logo: `${CDN}/4344_imgbank.png` },
   'Cd Gouveia': { nome: 'CD Gouveia', logo: `${CDN}/4344_imgbank.png` },
@@ -82,7 +82,7 @@ const EQUIPAS: Record<string, { nome: string; logo: string | null }> = {
   'Seia Fc': { nome: 'Seia FC', logo: `${CDN}/16479_imgbank.png` },
   'Seia Fc "A"': { nome: 'Seia FC', logo: `${CDN}/16479_imgbank.png` },
   'Seia Fc "B"': { nome: 'Seia FC B', logo: `${CDN}/16479_imgbank.png` },
-  'Acd Vila Franca Naves': { nome: 'VF Naves', logo: `${CDN}/11083_imgbank.png` },
+  'Acd Vila Franca Naves': { nome: 'VF Naves', logo: `${CDN}/11083_imgbank_1790092261.png` },
   'Adrc Penaverdense': { nome: 'Penaverdense', logo: `${CDN}/11072_imgbank_1741687922.png` },
   'Gd Vila Nova Foz Coa': { nome: 'GD Foz Côa', logo: `${CDN}/6846_imgbank.png` },
   'Núcleo Desp. Social': { nome: 'NDS Guarda', logo: `${CDN}/10044_imgbank.png` },
@@ -92,6 +92,14 @@ const EQUIPAS: Record<string, { nome: string; logo: string | null }> = {
   'Ass. Gaudella Ed Gouveia "B"': { nome: 'ED Gouveia B', logo: `${CDN}/19007_imgbank.png` },
   'Ud Os Pinhelenses': { nome: 'Pinhelenses', logo: `${CDN}/6843_imgbank.png` },
   'V. Cortez Mondego-Guarda': { nome: 'Vila Cortez', logo: `${CDN}/6845_imgbank_1744816765.png` },
+  'Acdr Freixo Numão': { nome: 'Freixo de Numão', logo: `${CDN}/11082_imgbank_1759226903.png` },
+  'Ccr Vila Verde': { nome: 'CCR Vila Verde', logo: `${CDN}/338084_imgbank_1789139721.png` },
+  'Gds Povoa Do Mileu': { nome: 'Mileu Guarda', logo: `${CDN}/6306_imgbank_1789137929.png` },
+  'Guarda Ud': { nome: 'Guarda Unida', logo: `${CDN}/16151_imgbank_1744801027.png` },
+  'Gverreiros Do Futuro Da Guarda': { nome: 'Gverreiros do Futuro da Guarda', logo: `${CDN}/91/396691_logo_gverreiros_do_futuro_da_guarda.png` },
+  'Palmares F.C': { nome: 'Palmares FC', logo: `${CDN}/27/391027_logo_palmares_futebol_clube.png` },
+  'Scsir Paços Serra': { nome: 'Paços da Serra', logo: `${CDN}/11073_imgbank.png` },
+  'União Fc Arcozelo': { nome: 'UFC Arcozelo', logo: `${CDN}/6840_imgbank_1789139486.png` },
 };
 
 export function equipa(nomeFpf: string): { nome: string; logo: string | null } {

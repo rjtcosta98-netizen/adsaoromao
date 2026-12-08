@@ -3,7 +3,7 @@ import { MatchResult, NewsItem, Product, Sponsor } from './types';
 import { Trophy, Users, MapPin, Shield } from 'lucide-react';
 
 // Placeholder Logo URL (using a generic shield for demo purposes)
-export const LOGO_URL = "https://cdn-img.zerozero.pt/img/logos/equipas/8062_imgbank.png"; 
+export const LOGO_URL = "https://cdn-img.staticzz.com/img/logos/equipas/8062_imgbank.png"; 
 
 export const LATEST_RESULTS: MatchResult[] = [];
 export const UPCOMING_MATCHES: MatchResult[] = [];
@@ -22,29 +22,31 @@ export const NAV_LINKS = [
   { name: 'CONTACTOS', href: '#contactos' },
 ];
 
+// Logótipos no staticzz, o servidor de imagens atual do zerozero: o Chrome bloqueia
+// (ORB) as imagens do cdn-img.zerozero.pt, incluindo o LOGO_URL acima
 export const TEAM_LOGOS: Record<string, string> = {
-  'Guarda FC': 'https://cdn-img.zerozero.pt/img/logos/equipas/242110_imgbank_1733843844.png',
-  'Ginásio Figueirense (C.Rodrigo)': 'https://cdn-img.zerozero.pt/img/logos/equipas/5668_imgbank_1744801569.png',
-  'SC Sabugal': 'https://cdn-img.zerozero.pt/img/logos/equipas/6836_imgbank.png',
-  'SC Celoricense': 'https://cdn-img.zerozero.pt/img/logos/equipas/11074_imgbank.png',
-  'Fornos de Algodres': 'https://cdn-img.zerozero.pt/img/logos/equipas/3583_imgbank_1740563759.png',
-  'Aguiar da Beira': 'https://cdn-img.zerozero.pt/img/logos/equipas/3546_imgbank.png',
-  'Os Vilanovenses': 'https://cdn-img.zerozero.pt/img/logos/equipas/10485_imgbank.png',
-  'Trancoso': 'https://cdn-img.zerozero.pt/img/logos/equipas/6839_imgbank.png',
-  'AD São Romão': 'https://cdn-img.zerozero.pt/img/logos/equipas/8062_imgbank.png',
-  'Vila Cortez': 'https://cdn-img.zerozero.pt/img/logos/equipas/6845_imgbank_1744816765.png',
-  'Sp. Mêda': 'https://cdn-img.zerozero.pt/img/logos/equipas/6841_imgbank.png',
-  'Vilar Formoso': 'https://cdn-img.zerozero.pt/img/logos/equipas/6838_imgbank.png',
-  'GD Foz Côa': 'https://cdn-img.zerozero.pt/img/logos/equipas/6846_imgbank.png',
+  'Guarda FC': 'https://cdn-img.staticzz.com/img/logos/equipas/242110_imgbank_1733843844.png',
+  'Ginásio Figueirense (C.Rodrigo)': 'https://cdn-img.staticzz.com/img/logos/equipas/5668_imgbank_1744801569.png',
+  'SC Sabugal': 'https://cdn-img.staticzz.com/img/logos/equipas/6836_imgbank.png',
+  'SC Celoricense': 'https://cdn-img.staticzz.com/img/logos/equipas/11074_imgbank.png',
+  'Fornos de Algodres': 'https://cdn-img.staticzz.com/img/logos/equipas/3583_imgbank_1740563759.png',
+  'Aguiar da Beira': 'https://cdn-img.staticzz.com/img/logos/equipas/3546_imgbank_1791364438.png',
+  'Os Vilanovenses': 'https://cdn-img.staticzz.com/img/logos/equipas/10485_imgbank.png',
+  'Trancoso': 'https://cdn-img.staticzz.com/img/logos/equipas/6839_imgbank.png',
+  'AD São Romão': 'https://cdn-img.staticzz.com/img/logos/equipas/8062_imgbank.png',
+  'Vila Cortez': 'https://cdn-img.staticzz.com/img/logos/equipas/6845_imgbank_1744816765.png',
+  'Sp. Mêda': 'https://cdn-img.staticzz.com/img/logos/equipas/6841_imgbank.png',
+  'Vilar Formoso': 'https://cdn-img.staticzz.com/img/logos/equipas/6838_imgbank.png',
+  'GD Foz Côa': 'https://cdn-img.staticzz.com/img/logos/equipas/6846_imgbank.png',
   'VF Naves': '/images/VFNAVES.png',
-  'CD Gouveia': 'https://cdn-img.zerozero.pt/img/logos/equipas/4344_imgbank.png',
-  'NDS Guarda': 'https://cdn-img.zerozero.pt/img/logos/equipas/10044_imgbank.png',
-  'Penaverdense': 'https://cdn-img.zerozero.pt/img/logos/equipas/11072_imgbank_1741687922.png',
-  'Pinhelenses': 'https://cdn-img.zerozero.pt/img/logos/equipas/6843_imgbank.png',
-  'ED Gouveia': 'https://cdn-img.zerozero.pt/img/logos/equipas/19007_imgbank.png',
-  'ED Gouveia B': 'https://cdn-img.zerozero.pt/img/logos/equipas/19007_imgbank.png',
-  'Seia FC': 'https://cdn-img.zerozero.pt/img/logos/equipas/16479_imgbank.png',
-  'Seia FC B': 'https://cdn-img.zerozero.pt/img/logos/equipas/16479_imgbank.png',
+  'CD Gouveia': 'https://cdn-img.staticzz.com/img/logos/equipas/4344_imgbank.png',
+  'NDS Guarda': 'https://cdn-img.staticzz.com/img/logos/equipas/10044_imgbank.png',
+  'Penaverdense': 'https://cdn-img.staticzz.com/img/logos/equipas/11072_imgbank_1741687922.png',
+  'Pinhelenses': 'https://cdn-img.staticzz.com/img/logos/equipas/6843_imgbank.png',
+  'ED Gouveia': 'https://cdn-img.staticzz.com/img/logos/equipas/19007_imgbank.png',
+  'ED Gouveia B': 'https://cdn-img.staticzz.com/img/logos/equipas/19007_imgbank.png',
+  'Seia FC': 'https://cdn-img.staticzz.com/img/logos/equipas/16479_imgbank.png',
+  'Seia FC B': 'https://cdn-img.staticzz.com/img/logos/equipas/16479_imgbank.png',
   // Adiciona as restantes equipas da liga
 };
 
@@ -320,7 +322,7 @@ export const PRODUCTS: Product[] = [
 
 export const SPONSORS: Sponsor[] = [
   // Principal
-  { id: 1, name: 'Element Group - Solutions', category: 'Sponsor Principal', imageUrl: 'https://ik.imagekit.io/elementgroup/ADSR/Element%20Group%20Solucoes%20Digitais' },
+  { id: 1, name: 'Element Group - Solutions', category: 'Sponsor Principal', imageUrl: '/images/patrocinadores/element-group.png' },
   // Gold
   { id: 2, name: 'FDM CARTERET, NJ', category: 'Parceiro Gold', imageUrl: 'https://ik.imagekit.io/xqd9lrvbt/gemini-2.5-flash-image_faz-me_este_logo_tal_e_qual_com_a_maxima_qualidade_sem_mudares_nada-1.jpg' },
   // Técnico
@@ -431,20 +433,20 @@ export const SQUAD_DATA = {
     {
       title: 'Equipa Técnica',
       members: [
-        { id: 101, name: 'José Carlos Garcia', role: 'Treinador Principal', image: '/images/sub19-26:27/josecarlosgarcia.jpeg' },
+        { id: 101, name: 'José Carlos Garcia', role: 'Treinador Principal', image: '/images/sub19-26_27/josecarlosgarcia.jpeg' },
       ]
     },
     {
       title: 'Plantel 26/27',
       members: [
-        { id: 111, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/1.jpeg', isPromoCard: true },
-        { id: 112, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/2.jpeg', isPromoCard: true },
-        { id: 113, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/3.jpeg', isPromoCard: true },
-        { id: 114, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/4.jpeg', isPromoCard: true },
-        { id: 115, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/5.jpeg', isPromoCard: true },
-        { id: 116, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/6.jpeg', isPromoCard: true },
-        { id: 117, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/7.jpeg', isPromoCard: true },
-        { id: 118, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26:27/8.jpeg', isPromoCard: true },
+        { id: 111, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/1.jpeg', isPromoCard: true },
+        { id: 112, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/2.jpeg', isPromoCard: true },
+        { id: 113, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/3.jpeg', isPromoCard: true },
+        { id: 114, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/4.jpeg', isPromoCard: true },
+        { id: 115, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/5.jpeg', isPromoCard: true },
+        { id: 116, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/6.jpeg', isPromoCard: true },
+        { id: 117, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/7.jpeg', isPromoCard: true },
+        { id: 118, name: 'Juniores Sub-19 26/27', role: '', image: '/images/sub19-26_27/8.jpeg', isPromoCard: true },
       ]
     }
   ],
@@ -1115,7 +1117,6 @@ export const GALLERY_ALBUMS = [
       { id: 17, url: '/images/SUB14GOUVEIA/17.jpg' },
       { id: 18, url: '/images/SUB14GOUVEIA/18.jpg' },
       { id: 19, url: '/images/SUB14GOUVEIA/19.jpg' },
-      { id: 20, url: '/images/SUB14GOUVEIA/20.jpg' },
       // Adicione mais fotos aqui...
     ]
   },

@@ -1,22 +1,22 @@
-
-
 import React from 'react';
-import { ClubHistory } from './ClubHistory';
-import { ClubTimeline } from './ClubTimeline';
-import { ClubVideo } from './ClubVideo';
-import { ClubMuseum } from './ClubMuseum';
-import { ClubStadium } from './ClubStadium';
-import { ClubManagement } from './ClubManagement';
+import { Abertura } from './clube/Abertura';
+import { Capitulos } from './clube/Capitulos';
+import { Historia } from './clube/Historia';
+import { MemoriaViva } from './clube/MemoriaViva';
+import { Sede } from './clube/Sede';
+import { Estadio } from './clube/Estadio';
+import { OrgaosSociais } from './clube/OrgaosSociais';
 
 export const ClubPage: React.FC = () => {
   return (
     <>
-      <ClubHistory />
-      <ClubTimeline />
-      <ClubVideo />
-      <ClubMuseum />
-      <ClubStadium />
-      <ClubManagement />
+      <Abertura />
+      <Capitulos />
+      <Historia />
+      <MemoriaViva />
+      <Sede />
+      <Estadio />
+      <OrgaosSociais />
     </>
   );
 };

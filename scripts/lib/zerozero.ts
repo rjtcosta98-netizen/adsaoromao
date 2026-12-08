@@ -12,7 +12,7 @@
  */
 
 const BASE = 'https://www.zerozero.pt';
-const CDN = 'https://cdn-img.zerozero.pt/img/logos/equipas';
+const CDN = 'https://cdn-img.staticzz.com/img/logos/equipas';
 
 /** Id do clube AD São Romão no zerozero. */
 export const CLUB_ID = 8062;
@@ -141,8 +141,9 @@ const cellsOf = (row: string) =>
   [...row.matchAll(/<t[dh][\s\S]*?<\/t[dh]>/g)].map((m) => stripTags(m[0]));
 
 /** Converte o src relativo do zerozero no URL do CDN usado no site. */
-function logoFrom(html: string): string | null {
-  const m = html.match(/logos\/equipas\/([\w.-]+\.(?:png|jpg|jpeg|gif|webp))/i);
+export function logoFrom(html: string): string | null {
+  // Com "/": os logos recentes ficam numa subpasta ("91/396691_logo_<nome>.png").
+  const m = html.match(/logos\/equipas\/([\w./-]+\.(?:png|jpg|jpeg|gif|webp))/i);
   return m ? `${CDN}/${m[1]}` : null;
 }
 

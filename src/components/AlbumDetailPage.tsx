@@ -1,104 +1,102 @@
-
-
-import React from 'react';
-import { ArrowLeft, Download, Share2, Calendar, Image as ImageIcon } from 'lucide-react';
-import { GALLERY_ALBUMS } from '../constants';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Expand } from 'lucide-react';
+import { Band, Btn, Tag, Wrap } from './ui/kit';
+import { useAlbuns } from './galeria/albuns';
+import { AcoesAlbum } from './galeria/AcoesAlbum';
+import { FOCO } from './galeria/EcraInteiro';
+import { VisualizadorFotos } from './galeria/VisualizadorFotos';
 
 interface AlbumDetailPageProps {
   albumId: number;
-  onNavigate: (page: string) => void;
+  onNavigate?: (page: string) => void;
 }
 
-export const AlbumDetailPage: React.FC<AlbumDetailPageProps> = ({ albumId, onNavigate }) => {
-  const album = GALLERY_ALBUMS.find(a => a.id === albumId);
+/** Fotos carregadas logo; as restantes esperam pelo scroll */
+const PRIMEIRO_ECRA = 8;
+
+export const AlbumDetailPage: React.FC<AlbumDetailPageProps> = ({ albumId }) => {
+  const { albuns, aCarregar } = useAlbuns();
+  const album = albuns.find((a) => a.id === albumId);
+  const [aberta, setAberta] = useState<number | null>(null);
+
+  // Um álbum da gestão ainda pode estar a chegar: espera antes de dizer que não existe
+  if (!album && aCarregar) {
+    return <div role="status" aria-label="A carregar o álbum" className="min-h-[50vh] bg-bone" />;
+  }
 
   if (!album) {
     return (
-      <div className="min-h-screen bg-navy-900 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-white text-2xl mb-4">Álbum não encontrado</h2>
-          <button
-            onClick={() => onNavigate('galeria')}
-            className="bg-gold-400 text-navy-900 px-6 py-3 rounded-full font-bold hover:bg-gold-500 transition-colors"
-          >
-            Voltar à Galeria
-          </button>
-        </div>
-      </div>
+      <Band tom="bone" inner="flex min-h-[50vh] flex-col items-center justify-center gap-5 text-center">
+        <h1 className="font-display text-[clamp(30px,4vw,44px)] font-bold uppercase leading-none text-navy-900">Álbum não encontrado</h1>
+        <p className="max-w-[48ch] text-mut">Este álbum já não está na galeria ou a ligação está incompleta.</p>
+        <Btn variant="navy" to="/galeria">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Voltar à galeria
+        </Btn>
+      </Band>
     );
   }
 
   return (
-    <div className="min-h-screen bg-navy-900">
-      {/* Header */}
-      <div className="bg-gradient-to-b from-navy-800 to-navy-900 border-b border-white/10">
-        <div className="container mx-auto px-4 py-12">
-          <button
-            onClick={() => onNavigate('galeria')}
-            className="flex items-center gap-2 text-gray-400 hover:text-gold-400 transition-colors mb-6"
+    <>
+      <div className="bg-bone text-ink">
+        <Wrap className="flex flex-col gap-5 pb-9 pt-9 md:pb-11 md:pt-11">
+          <Link
+            to="/galeria"
+            className={`flex w-fit items-center gap-2 rounded text-sm font-semibold text-navy-800 hover:text-navy-900 ${FOCO}`}
           >
-            <ArrowLeft size={20} />
-            <span className="text-sm font-bold uppercase tracking-wider">Voltar à Galeria</span>
-          </button>
-
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-white uppercase mb-2">
-                {album.title}
-              </h1>
-              <p className="text-gray-400 text-lg mb-3">{album.subtitle}</p>
-              <div className="flex items-center gap-4 text-sm text-gray-500">
-                <div className="flex items-center gap-2">
-                  <Calendar size={16} />
-                  <span>{album.date}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ImageIcon size={16} />
-                  <span>{album.photos.length} Fotos</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-3 rounded-lg transition-colors">
-                <Share2 size={18} />
-                <span className="text-sm font-bold">Partilhar</span>
-              </button>
-              <button className="flex items-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 px-4 py-3 rounded-lg transition-colors">
-                <Download size={18} />
-                <span className="text-sm font-bold">Descarregar</span>
-              </button>
-            </div>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Galeria
+          </Link>
+          <h1 className="max-w-[24ch] font-display text-[clamp(32px,4vw,52px)] font-bold uppercase leading-[1.02] text-navy-900">
+            {album.titulo}
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14.5px] text-mut">
+            {album.escalao && <Tag variant="navy">{album.escalao}</Tag>}
+            <span>
+              {album.competicao} · {album.data} · <span className="tabular-nums">{album.fotos.length}</span> fotos
+            </span>
           </div>
-        </div>
+          <div className="flex flex-wrap gap-2.5">
+            <AcoesAlbum album={album} />
+          </div>
+        </Wrap>
       </div>
 
-      {/* Photo Grid */}
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {album.photos.map((photo) => (
-            <div
-              key={photo.id}
-              className="group relative aspect-[4/3] rounded-lg overflow-hidden bg-navy-800 border border-white/10 hover:border-gold-400/50 transition-all cursor-pointer"
-            >
-              <img
-                src={photo.url}
-                alt={`${album.title} - Foto ${photo.id}`}
-                loading="lazy"
-                width={400}
-                height={300}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-navy-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <div className="text-white text-center">
-                  <ImageIcon size={32} className="mx-auto mb-2" />
-                  <p className="text-sm font-bold">Ver Foto</p>
-                </div>
-              </div>
-            </div>
+      <Band tom="white" className="!pt-8 md:!pt-10">
+        <h2 className="sr-only">Fotos</h2>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-4">
+          {album.fotos.map((foto, i) => (
+            <li key={foto.id}>
+              <button
+                type="button"
+                onClick={() => setAberta(i)}
+                className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-md bg-navy-900 ${FOCO}`}
+              >
+                <img
+                  src={foto.mini ?? foto.url}
+                  alt={`${album.titulo}, foto ${i + 1} de ${album.fotos.length}`}
+                  loading={i < PRIMEIRO_ECRA ? 'eager' : 'lazy'}
+                  width={400}
+                  height={300}
+                  className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-navy-950/[0.86] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                  <Expand size={15} />
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
-      </div>
-    </div>
+        </ul>
+      </Band>
+
+      {aberta !== null && (
+        <VisualizadorFotos album={album} indice={aberta} onMudar={setAberta} onFechar={() => setAberta(null)} />
+      )}
+    </>
   );
 };

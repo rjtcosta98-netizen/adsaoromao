@@ -1,22 +1,25 @@
-
-
 import React from 'react';
-import { MembershipHero } from './MembershipHero';
-import { MembershipBenefits } from './MembershipBenefits';
-import { MembershipImpact } from './MembershipImpact';
-import { MembershipPricing } from './MembershipPricing';
-import { MembershipRegistration } from './MembershipRegistration';
-import { MembershipLogin } from './MembershipLogin';
+import { useSearchParams } from 'react-router-dom';
+import { Abertura } from './socios/Abertura';
+import { Beneficios } from './socios/Beneficios';
+import { DestinoQuota } from './socios/DestinoQuota';
+import { ComoAderir } from './socios/ComoAderir';
+import { AreaSocio } from './socios/AreaSocio';
+import { FichaInscricao } from './socios/FichaInscricao';
 
 export const MembershipPage: React.FC = () => {
+  const [params] = useSearchParams();
+
+  // A ficha de inscrição é um passo à parte: /socios?passo=ficha
+  if (params.get('passo') === 'ficha') return <FichaInscricao />;
+
   return (
     <>
-      <MembershipHero />
-      <MembershipBenefits />
-      <MembershipImpact />
-      <MembershipPricing />
-      <MembershipRegistration />
-      <MembershipLogin />
+      <Abertura />
+      <Beneficios />
+      <DestinoQuota />
+      <ComoAderir />
+      <AreaSocio />
     </>
   );
 };

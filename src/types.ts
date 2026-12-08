@@ -24,6 +24,8 @@ export interface NewsItem {
   imageUrl: string;
   content?: string;
   contentImageUrl?: string;
+  /** Fotografias seguintes à capa (notícias publicadas pela gestão) */
+  images?: string[];
 }
 
 export interface Photo {
@@ -50,6 +52,9 @@ export interface Product {
   imageUrl: string;
   isNew?: boolean;
   sizes?: string[];
+  /** Todas as fotografias, a primeira igual a imageUrl (peças da gestão) */
+  images?: string[];
+  soldOut?: boolean;
 }
 
 export interface CartItem extends Product {

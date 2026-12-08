@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Cookie } from 'lucide-react';
 
+/** Evento que volta a mostrar o aviso (ligação «Preferências de cookies» do rodapé) */
+export const EVENTO_COOKIES = 'adsr:preferencias-cookies';
+
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -12,6 +15,9 @@ export const CookieConsent: React.FC = () => {
     if (!cookieConsent) {
       setIsVisible(true);
     }
+    const reabrir = () => setIsVisible(true);
+    window.addEventListener(EVENTO_COOKIES, reabrir);
+    return () => window.removeEventListener(EVENTO_COOKIES, reabrir);
   }, []);
 
   const handleAccept = () => {
@@ -27,7 +33,7 @@ export const CookieConsent: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-navy-900 text-white p-4 md:p-6 border-t border-gold-400 shadow-2xl">
+    <div className="fixed bottom-[68px] lg:bottom-0 left-0 right-0 z-[61] bg-navy-900 text-white p-4 md:p-6 border-t border-gold-400 shadow-2xl">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           
