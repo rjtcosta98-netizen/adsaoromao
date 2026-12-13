@@ -21,5 +21,7 @@
     }
   },
   "include": ["src"],
+  // Os testes correm com node --test; no pnpm da Cloudflare os tipos do Node não estão à vista
+  "exclude": ["src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
