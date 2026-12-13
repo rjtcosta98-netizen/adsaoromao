@@ -4,6 +4,7 @@
  * deixa de fora os metadados EXIF, localização GPS incluída.
  *
  * JPEG e não WebP: o Safari do iPhone nem sempre exporta WebP a partir do canvas.
+ * Os logótipos dos parceiros saem em PNG, para um logótipo branco manter a transparência.
  */
 
 export const LADO_GRANDE = 1600;
@@ -54,7 +55,7 @@ async function abrir(ficheiro: File): Promise<Origem> {
   return { fonte: img, largura: img.naturalWidth, altura: img.naturalHeight, libertar: () => URL.revokeObjectURL(url) };
 }
 
-function desenhar(fonte: CanvasImageSource, largura: number, altura: number, lado: number): HTMLCanvasElement {
+function desenhar(fonte: CanvasImageSource, largura: number, altura: number, lado: number, transparente: boolean): HTMLCanvasElement {
   const escala = Math.min(1, lado / Math.max(largura, altura));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(largura * escala));
@@ -62,22 +63,24 @@ function desenhar(fonte: CanvasImageSource, largura: number, altura: number, lad
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('O telemóvel ficou sem memória para preparar a fotografia. Fecha outras apps e repete.');
   // PNG com transparência: o JPEG não a tem, fica branco em vez de preto
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!transparente) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(fonte, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 
-const exportar = (canvas: HTMLCanvasElement, qualidade: number) =>
+const exportar = (canvas: HTMLCanvasElement, qualidade: number, tipo: 'image/jpeg' | 'image/png') =>
   new Promise<Reduzida>((ok, falha) =>
     canvas.toBlob(
       (blob) =>
         blob
           ? ok({ blob, largura: canvas.width, altura: canvas.height })
           : falha(new Error('O telemóvel ficou sem memória para preparar a fotografia. Fecha outras apps e repete.')),
-      'image/jpeg',
+      tipo,
       qualidade,
     ),
   );
@@ -88,19 +91,20 @@ const largar = (canvas: HTMLCanvasElement) => {
   canvas.height = 0;
 };
 
-/** Lado maior a 1600 px (e a 640 px para a miniatura), em JPEG e sem EXIF */
-export async function prepararFoto(ficheiro: File, comMini: boolean): Promise<FotoPreparada> {
+/** Lado maior a 1600 px (e a 640 px para a miniatura), em JPEG (ou PNG transparente) e sem EXIF */
+export async function prepararFoto(ficheiro: File, comMini: boolean, transparente = false): Promise<FotoPreparada> {
+  const tipo = transparente ? 'image/png' : 'image/jpeg';
   if (ficheiro.type && !ficheiro.type.startsWith('image/')) throw new Error('Este ficheiro não é uma fotografia.');
   const origem = await abrir(ficheiro);
   try {
-    const grande = desenhar(origem.fonte, origem.largura, origem.altura, LADO_GRANDE);
+    const grande = desenhar(origem.fonte, origem.largura, origem.altura, LADO_GRANDE, transparente);
     try {
-      const reduzida = await exportar(grande, QUALIDADE_GRANDE);
+      const reduzida = await exportar(grande, QUALIDADE_GRANDE, tipo);
       let mini: Reduzida | null = null;
       if (comMini) {
-        const pequena = desenhar(grande, grande.width, grande.height, LADO_MINI);
+        const pequena = desenhar(grande, grande.width, grande.height, LADO_MINI, transparente);
         try {
-          mini = await exportar(pequena, QUALIDADE_MINI);
+          mini = await exportar(pequena, QUALIDADE_MINI, tipo);
         } finally {
           largar(pequena);
         }

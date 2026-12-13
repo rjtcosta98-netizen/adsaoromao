@@ -99,7 +99,8 @@ export function useFotosDoItem(pasta: 'noticias' | 'produtos' | 'parceiros') {
     porGuardar.current.add(foto.caminho);
     setFotos((l) => l.map((f) => (f.chave === chave ? { ...f, caminho: foto.caminho } : f)));
   }, []);
-  const fila = useFilaDeEnvio(pasta, false, concluir);
+  // Logótipos em PNG: um logótipo branco fica transparente sobre a cor de fundo do parceiro
+  const fila = useFilaDeEnvio(pasta, false, concluir, pasta === 'parceiros');
 
   useEffect(() => {
     montado.current = true;
