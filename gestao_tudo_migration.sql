@@ -120,6 +120,11 @@ CREATE POLICY "conteudos_gestores" ON conteudos
 
 -- ── 6. Storage ───────────────────────────────────────────────
 -- A mesma política de gestao_conteudo_migration.sql, com as duas pastas novas.
+-- Logótipos de parceiros e emblemas sobem em PNG, para não perderem a transparência.
+
+UPDATE storage.buckets
+SET allowed_mime_types = ARRAY['image/jpeg', 'image/webp', 'image/png']
+WHERE id = 'conteudo';
 
 DROP POLICY IF EXISTS "conteudo_gestores_enviar" ON storage.objects;
 CREATE POLICY "conteudo_gestores_enviar" ON storage.objects
@@ -136,6 +141,6 @@ CREATE POLICY "conteudo_gestores_enviar" ON storage.objects
 --   SELECT policyname FROM pg_policies WHERE tablename IN ('parceiros', 'parceiros_privado', 'conteudos');
 --
 -- ── Desfazer ─────────────────────────────────────────────────
--- Volta a correr a secção 8 de gestao_conteudo_migration.sql (pastas antigas) e:
+-- Volta a correr a secção 8 de gestao_conteudo_migration.sql (pastas antigas e tipos de ficheiro) e:
 --   DROP TABLE IF EXISTS conteudos, parceiros_privado, parceiros;
 --   ALTER TABLE produtos DROP COLUMN IF EXISTS novo;

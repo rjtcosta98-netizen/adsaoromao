@@ -40,9 +40,9 @@ const EQUIPAS = Object.fromEntries(
   ]),
 ) as Record<`equipa:${string}`, EquipaEditavel>;
 
-export const RESERVAS = {
+// Object.assign e não spread: o spread perde a chave em template e `Chave` deixava de ter `equipa:<slug>`
+export const RESERVAS = Object.assign({
   videos: GALLERY_VIDEOS,
-  ...EQUIPAS,
   melhor_jogador: MELHOR_JOGADOR,
   'clube:geral': { fotos: FOTOS, documentario: DOCUMENTARIO, ficha: FICHA },
   'clube:seniores': SENIORES,
@@ -63,7 +63,7 @@ export const RESERVAS = {
     clubes: Object.entries(CLUBES).map(([chave, c]): ClubeCup => ({ chave, nome: c.nome, logo: c.logo })),
     escaloes: ESCALOES_CUP as EscalaoCup[],
   },
-};
+}, EQUIPAS);
 
 export type Reservas = typeof RESERVAS;
 export type Chave = keyof Reservas;
