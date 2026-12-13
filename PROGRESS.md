@@ -28,6 +28,8 @@ o que o site tem, mais uma aba Parceiros com os parceiros atuais e estados.
 - B2: vídeos, equipas/*, clube/*, cup/* (menos Patrocinadores), inicio/Galeria, LatestMedia, EscaloesSection, inscricoes
 - C: gestao/parceiros.ts, Parceiros.tsx, Parceiro.tsx, FotosItem (pasta), envio.ts (ignorar caminhos fora do bucket)
 - D: gestao/conteudos.ts, editor/*, esquemas.ts, Mais.tsx, Conteudo.tsx, Produto «Novidade», textos das listas
+- C acabou (dfeb98b): rotas e separador Parceiros ligados; dados em dadosParceiros.ts (nome por causa do Windows).
+- Logótipos em PNG transparente (f6a56db). FALTA no SQL, depois do agente A: acrescentar 'image/png' ao allowed_mime_types do bucket conteudo.
 - Eu no fim: rotas em GestaoApp.tsx e separadores em ui.tsx (grid de 5), tsc, build, testes, revisão.
 
 ## Passos
