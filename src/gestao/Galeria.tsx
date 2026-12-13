@@ -40,7 +40,7 @@ export function Galeria() {
       ) : !albuns.length ? (
         <Vazio
           titulo="Ainda sem álbuns"
-          texto="Os álbuns que já estavam no site continuam lá. Cria aqui o primeiro e junta as fotografias do jogo."
+          texto="Cria aqui o primeiro e junta as fotografias do jogo."
         />
       ) : (
         <>
@@ -65,7 +65,7 @@ export function Galeria() {
               );
             })}
           </ul>
-          <p className="text-[13.5px] leading-snug text-mut">Os álbuns que já estavam no site continuam lá; aqui ficam os que se criam na gestão.</p>
+          <p className="text-[13.5px] leading-snug text-mut">Estão aqui todos os álbuns do site. Toca num para o mudar ou apagar.</p>
         </>
       )}
     </Ecra>

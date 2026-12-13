@@ -26,6 +26,7 @@ interface Campos {
   tamanhos: string[];
   visivel: boolean;
   esgotado: boolean;
+  novo: boolean;
 }
 
 type Erros = Partial<Record<'nome' | 'preco' | 'fotos', string>>;
@@ -37,6 +38,7 @@ const camposDe = (p: Produto): Campos => ({
   tamanhos: p.tamanhos,
   visivel: p.visivel,
   esgotado: p.esgotado,
+  novo: p.novo,
 });
 
 const iguais = (a: Campos, b: Campos) =>
@@ -45,7 +47,8 @@ const iguais = (a: Campos, b: Campos) =>
   a.categoria === b.categoria &&
   a.tamanhos.join('\n') === b.tamanhos.join('\n') &&
   a.visivel === b.visivel &&
-  a.esgotado === b.esgotado;
+  a.esgotado === b.esgotado &&
+  a.novo === b.novo;
 
 /** Os tamanhos da lista pela ordem dela, os outros a seguir pela ordem em que entraram */
 const ordenar = (tamanhos: string[]) => [
@@ -64,7 +67,7 @@ export function ProdutoEditor() {
 
   const [guardado, setGuardado] = useState<Produto | null>(null);
   const [base, setBase] = useState<Campos | null>(
-    nova ? { nome: '', preco: '', categoria: 'OFICIAL', tamanhos: [], visivel: false, esgotado: false } : null,
+    nova ? { nome: '', preco: '', categoria: 'OFICIAL', tamanhos: [], visivel: false, esgotado: false, novo: false } : null,
   );
   const [campos, setCampos] = useState<Campos | null>(base);
   const [outroTamanho, setOutroTamanho] = useState('');
@@ -160,6 +163,7 @@ export function ProdutoEditor() {
           fotos: fotos.caminhos,
           visivel: campos.visivel,
           esgotado: campos.esgotado,
+          novo: campos.novo,
         }),
       );
       avisar(
@@ -321,6 +325,12 @@ export function ProdutoEditor() {
             }
             ligado={campos.esgotado}
             onChange={(esgotado) => mudar({ esgotado })}
+          />
+          <Interruptor
+            rotulo="Novidade"
+            descricao={campos.novo ? 'Aparece na loja com a etiqueta Novo.' : 'Sem a etiqueta Novo.'}
+            ligado={campos.novo}
+            onChange={(novo) => mudar({ novo })}
           />
         </div>
       </Seccao>

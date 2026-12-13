@@ -53,6 +53,8 @@ export interface Produto {
   fotos: string[];
   visivel: boolean;
   esgotado: boolean;
+  /** Etiqueta «Novo» na loja do site */
+  novo: boolean;
 }
 
 export type CamposProduto = Omit<Produto, 'id'>;
@@ -204,7 +206,7 @@ export async function apagarNoticia(noticia: Noticia): Promise<void> {
 
 // ── Loja ─────────────────────────────────────────────────────
 
-const COLUNAS_PRODUTO = 'id, nome, preco, categoria, tamanhos, fotos, visivel, esgotado';
+const COLUNAS_PRODUTO = 'id, nome, preco, categoria, tamanhos, fotos, visivel, esgotado, novo';
 
 // O PostgREST pode devolver o NUMERIC como texto
 const comPreco = (p: Produto): Produto => ({ ...p, preco: p.preco === null ? null : Number(p.preco) });

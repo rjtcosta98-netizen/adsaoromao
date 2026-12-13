@@ -35,7 +35,7 @@ export function Noticias() {
       ) : !noticias.length ? (
         <Vazio
           titulo="Ainda sem notícias"
-          texto="As notícias que já estavam no site continuam lá. Escreve aqui a próxima: fica em rascunho até a publicares."
+          texto="Escreve aqui a primeira: fica em rascunho até a publicares."
         />
       ) : (
         <>
@@ -51,7 +51,7 @@ export function Noticias() {
               />
             ))}
           </ul>
-          <p className="text-[13.5px] leading-snug text-mut">As notícias que já estavam no site continuam lá; aqui ficam as que se escrevem na gestão.</p>
+          <p className="text-[13.5px] leading-snug text-mut">Estão aqui todas as notícias do site. Toca numa para a mudar ou apagar.</p>
         </>
       )}
     </Ecra>

@@ -34,7 +34,7 @@ export function Loja() {
       ) : !produtos.length ? (
         <Vazio
           titulo="Ainda sem peças"
-          texto="As peças que já estavam na loja continuam lá. Junta aqui a próxima: só aparece quando a puseres visível."
+          texto="Junta aqui a primeira: só aparece quando a puseres visível."
         />
       ) : (
         <>
@@ -59,7 +59,7 @@ export function Loja() {
               />
             ))}
           </ul>
-          <p className="text-[13.5px] leading-snug text-mut">As peças que já estavam na loja continuam lá; aqui ficam as que se juntam na gestão.</p>
+          <p className="text-[13.5px] leading-snug text-mut">Estão aqui todas as peças da loja. Toca numa para a mudar ou apagar.</p>
         </>
       )}
     </Ecra>
