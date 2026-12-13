@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Play } from 'lucide-react';
-import { GALLERY_VIDEOS, type GalleryVideo } from '../../constants';
+import type { GalleryVideo } from '../../constants';
+import { useEditavel } from '../../lib/conteudo';
 import { Band, Btn, Chip, Tag, Title } from '../ui/kit';
 import { FOCO } from './EcraInteiro';
 import { LeitorVideo } from './LeitorVideo';
@@ -24,16 +25,17 @@ export const SeccaoVideos: React.FC = () => {
   const [serie, setSerie] = useState<Serie>('todos');
   const [todos, setTodos] = useState(false);
   const [aTocar, setATocar] = useState<GalleryVideo | null>(null);
+  const videos = useEditavel('videos');
 
   const contagem = useMemo(() => {
-    const c: Record<Serie, number> = { todos: GALLERY_VIDEOS.length, mister: 0, flash: 0, clube: 0 };
-    for (const v of GALLERY_VIDEOS) c[serieDe(v)] += 1;
+    const c: Record<Serie, number> = { todos: videos.length, mister: 0, flash: 0, clube: 0 };
+    for (const v of videos) c[serieDe(v)] += 1;
     return c;
-  }, []);
+  }, [videos]);
 
-  const lista = serie === 'todos' ? GALLERY_VIDEOS : GALLERY_VIDEOS.filter((v) => serieDe(v) === serie);
+  const lista = serie === 'todos' ? videos : videos.filter((v) => serieDe(v) === serie);
 
-  if (!GALLERY_VIDEOS.length) return null;
+  if (!videos.length) return null;
 
   return (
     <Band tom="deep" id="videos">

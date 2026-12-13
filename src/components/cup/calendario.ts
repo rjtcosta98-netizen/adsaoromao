@@ -1,5 +1,7 @@
 import { ESTADIO } from '@/lib/jogos';
-import { DIAS_2027, PAGINA } from './dados';
+import type { Reservas } from '@/lib/reservas';
+import { PAGINA } from './dados';
+import { diaICS } from './datas';
 
 /*
  * Ficheiro .ics da ADSR Cup 2027, feito no browser: um evento de dia inteiro
@@ -7,8 +9,8 @@ import { DIAS_2027, PAGINA } from './dados';
  * jogos ainda não foram anunciadas.
  */
 
-const dois = (n: number) => String(n).padStart(2, '0');
-const diaICS = (dia: number) => `202706${dois(dia)}`;
+/** O que o .ics usa da edição de 2027 (cup:2027): os blocos de dias e o início, que dá o ano e o mês */
+type Cup2027 = Pick<Reservas['cup:2027'], 'dias' | 'inicio'>;
 
 const escapar = (texto: string) =>
   texto.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -35,18 +37,18 @@ function dobrar(linha: string): string {
 }
 
 /** Conteúdo do .ics com os três blocos de dias */
-export function icsDaCup(agora: Date = new Date()): string {
+export function icsDaCup({ dias: blocos, inicio }: Cup2027, agora: Date = new Date()): string {
   const carimbo = agora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AD Sao Romao//ADSR Cup//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
-  DIAS_2027.forEach(({ dias }, i) => {
+  blocos.forEach(({ dias }, i) => {
     // No dia inteiro o fim é exclusivo: o dia a seguir ao último
     linhas.push(
       'BEGIN:VEVENT',
       `UID:adsr-cup-2027-${i + 1}@adsaoromao.pt`,
       `DTSTAMP:${carimbo}`,
-      `DTSTART;VALUE=DATE:${diaICS(dias[0].dia)}`,
-      `DTEND;VALUE=DATE:${diaICS(dias[dias.length - 1].dia + 1)}`,
+      `DTSTART;VALUE=DATE:${diaICS(inicio, dias[0].dia)}`,
+      `DTEND;VALUE=DATE:${diaICS(inicio, dias[dias.length - 1].dia + 1)}`,
       'SUMMARY:ADSR Cup 2027',
       `LOCATION:${escapar(`${ESTADIO}, São Romão, Seia`)}`,
       `DESCRIPTION:${escapar(`Torneio de futebol de formação da AD São Romão. Horários por anunciar em ${PAGINA}`)}`,
@@ -70,8 +72,8 @@ export function descarregar(href: string, nome: string) {
 }
 
 /** Descarrega o .ics: o telemóvel ou o computador oferecem-se para o juntar ao calendário */
-export function guardarDatas() {
-  const url = URL.createObjectURL(new Blob([icsDaCup()], { type: 'text/calendar;charset=utf-8' }));
+export function guardarDatas(cup: Cup2027) {
+  const url = URL.createObjectURL(new Blob([icsDaCup(cup)], { type: 'text/calendar;charset=utf-8' }));
   descarregar(url, 'adsr-cup-2027.ics');
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

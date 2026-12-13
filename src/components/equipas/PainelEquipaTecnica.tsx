@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Band, Title } from '../ui/kit';
 import type { SquadMember } from '../../types';
 import { epocaCurta } from '../../lib/epoca';
+import { useEditavel } from '../../lib/conteudo';
+import { chaveEquipa } from '../../lib/reservas';
 import { equipaTecnica, funcao, type DadosEquipa } from './dados';
 import { Vazio, iniciais } from './pecas';
 
@@ -38,7 +40,8 @@ const Ficha: React.FC<{ m: SquadMember }> = ({ m }) => {
 
 /** Separador Equipa técnica */
 export const PainelEquipaTecnica: React.FC<{ d: DadosEquipa }> = ({ d }) => {
-  const tecnica = equipaTecnica(d.escalao);
+  const { secoes } = useEditavel(chaveEquipa(d.escalao.slug));
+  const tecnica = equipaTecnica({ ...d.escalao, secoes });
   return (
     <Band tom="bone">
       <Title as="h3">Equipa técnica {epocaCurta()}</Title>

@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Download, Share2 } from 'lucide-react';
 import { Band, Btn } from '../ui/kit';
+import { useEditavel } from '@/lib/conteudo';
 import { descarregar } from './calendario';
-import { CARTAZ_2027, PAGINA, irParaInscricao } from './dados';
-
-const PARTILHA = {
-  title: 'ADSR Cup 2027',
-  text: 'Torneio de futebol de formação em São Romão, Seia: 10, 12 e 13, 19 e 20 de junho de 2027.',
-  url: PAGINA,
-};
+import { PAGINA, irParaInscricao } from './dados';
 
 /** Fecho: o cartaz do clube, partilhar e descarregar, e a última chamada para a inscrição */
 export const Fecho: React.FC = () => {
   const [estado, setEstado] = useState<'pronto' | 'copiado' | 'erro'>('pronto');
+  const { cartaz, datas } = useEditavel('cup:2027');
 
   // Partilha nativa no telemóvel; sem ela, copia o endereço da página
   const partilhar = async () => {
     if (navigator.share) {
       try {
-        await navigator.share(PARTILHA);
+        await navigator.share({
+          title: 'ADSR Cup 2027',
+          text: `Torneio de futebol de formação em São Romão, Seia: ${datas}.`,
+          url: PAGINA,
+        });
       } catch {
         // Fechar a folha de partilha não é um erro
       }
@@ -46,7 +46,7 @@ export const Fecho: React.FC = () => {
             {estado === 'copiado' ? <Check size={18} aria-hidden="true" /> : <Share2 size={18} aria-hidden="true" />}
             {estado === 'copiado' ? 'Ligação copiada' : 'Partilhar'}
           </Btn>
-          <Btn variant="outline" onClick={() => descarregar(CARTAZ_2027.original, 'adsr-cup-2027-cartaz.jpg')}>
+          <Btn variant="outline" onClick={() => descarregar(cartaz.original, 'adsr-cup-2027-cartaz.jpg')}>
             <Download size={18} aria-hidden="true" />
             Descarregar o cartaz
           </Btn>
@@ -66,13 +66,16 @@ export const Fecho: React.FC = () => {
 
       {/* O fundo preto do cartaz funde-se com o navy da secção */}
       <picture className="lg:order-1">
-        <source
-          type="image/webp"
-          srcSet={`${CARTAZ_2027.webp800} 800w, ${CARTAZ_2027.webp1600} 1600w`}
-          sizes="(min-width: 1280px) 660px, (min-width: 1024px) 55vw, 100vw"
-        />
+        {/* Sem as versões leves (cartaz novo da gestão só com o original) fica só o original */}
+        {cartaz.webp800 && cartaz.webp1600 && (
+          <source
+            type="image/webp"
+            srcSet={`${cartaz.webp800} 800w, ${cartaz.webp1600} 1600w`}
+            sizes="(min-width: 1280px) 660px, (min-width: 1024px) 55vw, 100vw"
+          />
+        )}
         <img
-          src={CARTAZ_2027.original}
+          src={cartaz.original}
           alt="Cartaz da ADSR Cup 2027: torneio de futebol a 10, 12 e 13, 19 e 20 de junho, com o emblema da AD São Romão e a mascote"
           width={2048}
           height={1137}

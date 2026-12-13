@@ -2,9 +2,10 @@ import React from 'react';
 import { ArrowUpRight, Mail, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import { Band, Card, Tag, Title } from '../ui/kit';
 import { ESTADIO } from '@/lib/jogos';
+import { useEditavel } from '@/lib/conteudo';
 import { REDES, WHATSAPP_URL } from '../Navbar';
 import { EMAIL, TELEFONE, TEL_HREF, mailPara } from '../contactos/dados';
-import { COMO_CHEGAR, DATAS_2027 } from './dados';
+import { COMO_CHEGAR } from './dados';
 
 const LIGACAO =
   'rounded font-semibold text-navy-900 underline underline-offset-4 hover:text-navy-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900';
@@ -24,8 +25,10 @@ const REDES_CUP = REDES.filter((r) => r.nome === 'Facebook' || r.nome === 'Insta
 
 const PorAnunciar: React.FC = () => <Tag variant="soft">Por anunciar</Tag>;
 
+const Datas: React.FC = () => <span className="font-medium text-ink">{useEditavel('cup:2027').datas}</span>;
+
 const FICHA: { rotulo: string; valor: React.ReactNode }[] = [
-  { rotulo: 'Datas', valor: <span className="font-medium text-ink">{DATAS_2027}</span> },
+  { rotulo: 'Datas', valor: <Datas /> },
   {
     rotulo: 'Local',
     valor: (

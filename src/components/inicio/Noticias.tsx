@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Band, Tag, Title } from '../ui/kit';
 import { useData } from '../../context/DataContext';
+import { NEWS_ITEMS } from '../../constants';
 import { useConteudo } from '../../lib/conteudo';
 import { maisRecentes } from '../noticias/datas';
 import type { NewsItem } from '../../types';
@@ -25,8 +26,10 @@ const Imagem: React.FC<{ n: NewsItem; className: string }> = ({ n, className }) 
 
 export const Noticias: React.FC = () => {
   const { news } = useData();
-  // As publicadas na gestão entram primeiro, da mais recente; a escolha fixa completa as cinco
-  const { noticias: novas } = useConteudo();
+  // As publicadas na gestão entram primeiro, da mais recente; a escolha fixa completa as cinco.
+  // Migrada a tabela, as que a semente trouxe das constantes (os mesmos ids) não contam como novas.
+  const { noticias, manda } = useConteudo();
+  const novas = manda.noticias ? noticias.filter((n) => !NEWS_ITEMS.some((c) => c.id === n.id)) : noticias;
   const escolhidas = DESTAQUE.map((id) => news.find((n) => n.id === id)).filter((n): n is NewsItem => Boolean(n));
   const lista = [...maisRecentes(novas, (n) => n.date).filter((n) => !escolhidas.some((e) => e.id === n.id)), ...escolhidas].slice(
     0,

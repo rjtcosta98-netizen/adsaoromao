@@ -1,7 +1,8 @@
 import React from 'react';
 import { Title } from '../ui/kit';
 import { ANCORA } from './Capitulos';
-import { PALMARES_FORMACAO, PALMARES_SENIORES, type EpocaPalmares, type Feito } from './dados';
+import type { EpocaPalmares, Feito } from './dados';
+import { useEditavel } from '@/lib/conteudo';
 
 // Títulos a amarelo, presenças a azul claro: a mesma regra das marcas da linha do tempo
 const COR: Record<Feito, string> = {
@@ -49,83 +50,86 @@ const Subtitulo: React.FC<{ id: string; children: React.ReactNode }> = ({ id, ch
 );
 
 /** Capítulo «Palmarés»: o resumo dos títulos e presenças, dos seniores e da formação */
-export const Palmares: React.FC = () => (
-  <div id="palmares" className={`mt-10 md:mt-[60px] ${ANCORA}`}>
-    <Title>Palmarés</Title>
-    <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-      <section>
-        <Subtitulo id="palmares-seniores">Seniores</Subtitulo>
-        <table aria-labelledby="palmares-seniores" className="w-full border-collapse">
-          <thead>
-            <tr className="border-b-[3px] border-navy-900">
-              <th scope="col" className={`${CABECALHO} pr-4`}>
-                Competição
-              </th>
-              <th scope="col" className={`${CABECALHO} hidden pr-4 sm:table-cell`}>
-                Total
-              </th>
-              <th scope="col" className={CABECALHO}>
-                Épocas
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {PALMARES_SENIORES.map(({ competicao, tipo, epocas }) => (
-              <tr key={competicao} className="[&:first-child>*]:border-t-0">
-                <th scope="row" className={`${CELULA} pr-4 text-left text-[15px] font-bold leading-snug`}>
-                  {competicao}
-                  <Contagem n={epocas.length} tipo={tipo} className="mt-2 flex items-baseline gap-1.5 sm:hidden" />
+export const Palmares: React.FC = () => {
+  const { seniores, formacao } = useEditavel('clube:palmares');
+  return (
+    <div id="palmares" className={`mt-10 md:mt-[60px] ${ANCORA}`}>
+      <Title>Palmarés</Title>
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+        <section>
+          <Subtitulo id="palmares-seniores">Seniores</Subtitulo>
+          <table aria-labelledby="palmares-seniores" className="w-full border-collapse">
+            <thead>
+              <tr className="border-b-[3px] border-navy-900">
+                <th scope="col" className={`${CABECALHO} pr-4`}>
+                  Competição
                 </th>
-                <td className={`${CELULA} hidden pr-4 sm:table-cell`}>
-                  <Contagem n={epocas.length} tipo={tipo} className="flex flex-col items-start gap-1" />
-                </td>
-                <td className={CELULA}>
-                  <Epocas lista={epocas} tipo={tipo} />
-                </td>
+                <th scope="col" className={`${CABECALHO} hidden pr-4 sm:table-cell`}>
+                  Total
+                </th>
+                <th scope="col" className={CABECALHO}>
+                  Épocas
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <Subtitulo id="palmares-formacao">Formação</Subtitulo>
-        <table aria-labelledby="palmares-formacao" className="w-full border-collapse">
-          <thead>
-            <tr className="border-b-[3px] border-navy-900">
-              <th scope="col" className={`${CABECALHO} pr-4`}>
-                Escalão
-              </th>
-              <th scope="col" className={`${CABECALHO} pr-4`}>
-                Títulos distritais
-              </th>
-              <th scope="col" className={CABECALHO}>
-                Presenças nacionais
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {PALMARES_FORMACAO.map(({ escalao, titulos, nacionais }) => (
-              <tr key={escalao} className="[&:first-child>*]:border-t-0">
-                <th scope="row" className={`${CELULA} pr-4 text-left text-[15px] font-bold leading-snug`}>
-                  {escalao}
-                </th>
-                {[
-                  { lista: titulos, tipo: 'titulo' as const },
-                  { lista: nacionais, tipo: 'presenca' as const },
-                ].map(({ lista, tipo }) => (
-                  <td key={tipo} className={`${CELULA} ${tipo === 'titulo' ? 'pr-4' : ''}`}>
-                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
-                      <Total n={lista.length} />
-                      {lista.length > 0 && <Epocas lista={lista} tipo={tipo} />}
-                    </div>
+            </thead>
+            <tbody>
+              {seniores.map(({ competicao, tipo, epocas }) => (
+                <tr key={competicao} className="[&:first-child>*]:border-t-0">
+                  <th scope="row" className={`${CELULA} pr-4 text-left text-[15px] font-bold leading-snug`}>
+                    {competicao}
+                    <Contagem n={epocas.length} tipo={tipo} className="mt-2 flex items-baseline gap-1.5 sm:hidden" />
+                  </th>
+                  <td className={`${CELULA} hidden pr-4 sm:table-cell`}>
+                    <Contagem n={epocas.length} tipo={tipo} className="flex flex-col items-start gap-1" />
                   </td>
-                ))}
+                  <td className={CELULA}>
+                    <Epocas lista={epocas} tipo={tipo} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <Subtitulo id="palmares-formacao">Formação</Subtitulo>
+          <table aria-labelledby="palmares-formacao" className="w-full border-collapse">
+            <thead>
+              <tr className="border-b-[3px] border-navy-900">
+                <th scope="col" className={`${CABECALHO} pr-4`}>
+                  Escalão
+                </th>
+                <th scope="col" className={`${CABECALHO} pr-4`}>
+                  Títulos distritais
+                </th>
+                <th scope="col" className={CABECALHO}>
+                  Presenças nacionais
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {formacao.map(({ escalao, titulos, nacionais }) => (
+                <tr key={escalao} className="[&:first-child>*]:border-t-0">
+                  <th scope="row" className={`${CELULA} pr-4 text-left text-[15px] font-bold leading-snug`}>
+                    {escalao}
+                  </th>
+                  {[
+                    { lista: titulos, tipo: 'titulo' as const },
+                    { lista: nacionais, tipo: 'presenca' as const },
+                  ].map(({ lista, tipo }) => (
+                    <td key={tipo} className={`${CELULA} ${tipo === 'titulo' ? 'pr-4' : ''}`}>
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+                        <Total n={lista.length} />
+                        {lista.length > 0 && <Epocas lista={lista} tipo={tipo} />}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
     </div>
-  </div>
-);
+  );
+};

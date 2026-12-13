@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Band, Btn, Title } from '../ui/kit';
-import { PATROCINADORES } from './dados';
+import { useParceiros } from '../patrocinadores/parceiros';
 
 // No telemóvel mostra-se só o início da lista, com um botão para o resto
 const NO_TELEMOVEL = 12;
@@ -9,12 +9,13 @@ const NO_TELEMOVEL = 12;
 /** «Patrocinadores de 2026» da IV edição e o convite para a de 2027 */
 export const Patrocinadores: React.FC = () => {
   const [todos, setTodos] = useState(false);
+  const { cup } = useParceiros();
 
   return (
     <Band tom="bone" id="patrocinadores">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:mb-7">
         <Title className="!mb-0">Patrocinadores de 2026</Title>
-        <p className="text-[13px] font-semibold text-mut tabular-nums">{PATROCINADORES.length} marcas</p>
+        <p className="text-[13px] font-semibold text-mut tabular-nums">{cup.length} marcas</p>
       </div>
       <p className="mb-6 max-w-[60ch] leading-relaxed text-mut">
         As marcas que puseram o torneio de pé: primeiro o Grupo Tavfer, depois os patrocinadores do clube e o comércio e
@@ -22,7 +23,7 @@ export const Patrocinadores: React.FC = () => {
       </p>
 
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {PATROCINADORES.map(({ nome, logo, fundo }, i) => (
+        {cup.map(({ nome, logo, fundo }, i) => (
           <li
             key={nome}
             title={nome}
@@ -31,14 +32,18 @@ export const Patrocinadores: React.FC = () => {
               i >= NO_TELEMOVEL && !todos ? 'hidden md:flex' : 'flex'
             }`}
           >
-            <img src={logo} alt={nome} width={160} height={62} loading="lazy" className="h-full w-full object-contain" />
+            {logo ? (
+              <img src={logo} alt={nome} width={160} height={62} loading="lazy" className="h-full w-full object-contain" />
+            ) : (
+              <span className="text-center text-[13px] font-semibold leading-snug text-navy-900">{nome}</span>
+            )}
           </li>
         ))}
       </ul>
 
       {!todos && (
         <Btn variant="outline" tone="light" size="sm" onClick={() => setTodos(true)} className="mt-3.5 md:hidden">
-          Ver os {PATROCINADORES.length} patrocinadores
+          Ver os {cup.length} patrocinadores
         </Btn>
       )}
 

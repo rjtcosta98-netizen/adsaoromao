@@ -4,7 +4,10 @@ import { ArrowRight, ChevronRight, Heart, ShieldCheck, Trophy } from 'lucide-rea
 import { Band, Btn, Card } from '../ui/kit';
 import { LOGO_URL } from '../../constants';
 import { epocaCurta, epocaDesportiva } from '../../lib/epoca';
-import { FOTOS_GRUPO, treinadores, type Escalao } from '../equipas/dados';
+import { useEditavel } from '../../lib/conteudo';
+import { chaveEquipa } from '../../lib/reservas';
+import { treinadores, type Escalao, type FotoGrupo } from '../equipas/dados';
+import { fontesFotoGrupo } from '../equipas/fotoGrupo';
 import { juntar } from '../equipas/pecas';
 import { escaloesPorIdade } from '../inscricoes/dados';
 
@@ -73,16 +76,16 @@ const Selos: React.FC = () => (
  * mesmo foco (o grupo inteiro, das cabeças aos pés). Sem fotografia, ou se
  * falhar, fica um fundo neutro com o emblema.
  */
-const Foto: React.FC<{ e: Escalao }> = ({ e }) => {
+const Foto: React.FC<{ e: Escalao; foto: FotoGrupo | null }> = ({ e, foto }) => {
   const [falhou, setFalhou] = useState(false);
-  const grupo = falhou ? undefined : FOTOS_GRUPO[e.chave];
-  const caminho = grupo ? `/images/plantel/${grupo.ficheiro}` : '';
+  const grupo = falhou ? null : foto;
+  const fontes = grupo && fontesFotoGrupo(grupo.ficheiro);
   return (
     <div className="relative aspect-[2/1] overflow-hidden rounded-lg bg-bone-200">
-      {grupo ? (
+      {grupo && fontes ? (
         <img
-          src={`${caminho}-800.jpg`}
-          srcSet={`${caminho}-800.jpg 800w, ${caminho}.jpg 1600w`}
+          src={fontes.pequena ?? fontes.grande}
+          srcSet={fontes.pequena ? `${fontes.pequena} 800w, ${fontes.grande} 1600w` : undefined}
           sizes="(min-width: 1280px) 300px, (min-width: 768px) 320px, calc(100vw - 74px)"
           width={1600}
           height={grupo.altura}
@@ -133,7 +136,8 @@ const Localizador: React.FC = () => {
   const info = useRef<HTMLDivElement>(null);
 
   const atual = lista.find((x) => x.anos.includes(ano)) ?? lista[0];
-  const e = atual.escalao;
+  const { secoes, foto } = useEditavel(chaveEquipa(atual.escalao.slug));
+  const e = { ...atual.escalao, secoes };
   const nomes = treinadores(e).map((m) => m.name);
 
   const escolher = (novo: number) => {
@@ -213,7 +217,7 @@ const Localizador: React.FC = () => {
         className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-[18px] border-t border-line pt-5 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:items-center md:gap-x-8 lg:mt-[26px] lg:pt-[26px] xl:grid-cols-[300px_minmax(0,1fr)_auto] xl:gap-9"
       >
         {/* Volta a montar a cada escalão, para o browser não deixar a foto do anterior à vista enquanto a nova carrega */}
-        <Foto key={e.slug} e={e} />
+        <Foto key={e.slug} e={e} foto={foto} />
         {/* Só o texto do resultado é anunciado, inteiro, para o leitor de ecrã não ler pedaços soltos das ligações */}
         <div ref={info} aria-live="polite" aria-atomic="true" className="min-w-0">
           <h4 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-display text-[clamp(30px,10vw,38px)] font-bold uppercase leading-none text-navy-900 lg:text-[48px]">

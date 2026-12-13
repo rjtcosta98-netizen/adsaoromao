@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Flag, Trophy } from 'lucide-react';
 import { Title } from '../ui/kit';
 import { ANCORA } from './Capitulos';
-import { FORMACAO, SENIORES, type EpocaHistoria, type Feito, type JogoHistorico } from './dados';
+import type { EpocaHistoria, Feito, JogoHistorico } from './dados';
+import { useEditavel } from '@/lib/conteudo';
+import { caminhoInterno } from '@/lib/caminho';
 
 const FOCO =
   'rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--foco,#032d61)]';
@@ -58,9 +60,9 @@ const Epoca: React.FC<{ e: EpocaHistoria; nivel: 'h4' | 'h5' }> = ({ e, nivel: N
         </ul>
       )}
       {e.jogo && <Jogo j={e.jogo} />}
-      {e.ligacao && (
+      {e.ligacao && caminhoInterno(e.ligacao.to) && (
         <Link
-          to={e.ligacao.to}
+          to={caminhoInterno(e.ligacao.to)!}
           className={`inline-flex items-center gap-1 self-start text-sm font-semibold text-navy-900 underline-offset-4 hover:underline ${FOCO}`}
         >
           {e.ligacao.rotulo}
@@ -94,33 +96,37 @@ const Parte: React.FC<{ id: string; nome: string; periodo: string; className?: s
 const irParaFormacao = () => document.getElementById('historia-formacao')?.scrollIntoView({ block: 'start' });
 
 /** Capítulo «Linha do tempo»: os seniores por década e a formação por época, como nos PDFs do clube */
-export const LinhaDoTempo: React.FC = () => (
-  <div id="linha-do-tempo" className={`mt-12 md:mt-[72px] ${ANCORA}`}>
-    <Title more={{ label: 'Ir para a formação', to: '#historia-formacao', onClick: irParaFormacao }}>Linha do tempo</Title>
+export const LinhaDoTempo: React.FC = () => {
+  const seniores = useEditavel('clube:seniores');
+  const formacao = useEditavel('clube:formacao');
+  return (
+    <div id="linha-do-tempo" className={`mt-12 md:mt-[72px] ${ANCORA}`}>
+      <Title more={{ label: 'Ir para a formação', to: '#historia-formacao', onClick: irParaFormacao }}>Linha do tempo</Title>
 
-    <Parte id="historia-seniores" nome="Seniores" periodo="De 1962 a 2015/16">
-      {SENIORES.map(({ nome, titulo, epocas }) => (
-        <div key={nome} className="[&+&]:mt-10 md:[&+&]:mt-12">
-          <h4 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-[3px] border-navy-900 pb-3">
-            <span className="font-display text-xl font-bold uppercase leading-none text-navy-900 md:text-2xl">{nome}</span>
-            <span className="sr-only">: </span>
-            <span className="text-[15px] font-semibold text-mut">{titulo}</span>
-          </h4>
-          <ol>
-            {epocas.map((e) => (
-              <Epoca key={e.epoca} e={e} nivel="h5" />
-            ))}
-          </ol>
-        </div>
-      ))}
-    </Parte>
-
-    <Parte id="historia-formacao" nome="Formação" periodo="De 2008/09 a 2024/25" className="mt-14 md:mt-20">
-      <ol className="border-t-[3px] border-navy-900">
-        {FORMACAO.map((e) => (
-          <Epoca key={e.epoca} e={e} nivel="h4" />
+      <Parte id="historia-seniores" nome="Seniores" periodo="De 1962 a 2015/16">
+        {seniores.map(({ nome, titulo, epocas }) => (
+          <div key={nome} className="[&+&]:mt-10 md:[&+&]:mt-12">
+            <h4 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-[3px] border-navy-900 pb-3">
+              <span className="font-display text-xl font-bold uppercase leading-none text-navy-900 md:text-2xl">{nome}</span>
+              <span className="sr-only">: </span>
+              <span className="text-[15px] font-semibold text-mut">{titulo}</span>
+            </h4>
+            <ol>
+              {epocas.map((e) => (
+                <Epoca key={e.epoca} e={e} nivel="h5" />
+              ))}
+            </ol>
+          </div>
         ))}
-      </ol>
-    </Parte>
-  </div>
-);
+      </Parte>
+
+      <Parte id="historia-formacao" nome="Formação" periodo="De 2008/09 a 2024/25" className="mt-14 md:mt-20">
+        <ol className="border-t-[3px] border-navy-900">
+          {formacao.map((e) => (
+            <Epoca key={e.epoca} e={e} nivel="h4" />
+          ))}
+        </ol>
+      </Parte>
+    </div>
+  );
+};

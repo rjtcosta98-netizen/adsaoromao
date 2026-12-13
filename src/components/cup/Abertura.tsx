@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, CalendarPlus, MapPin } from 'lucide-react';
 import { Btn, Wrap } from '../ui/kit';
 import { ESTADIO } from '@/lib/jogos';
+import { useEditavel } from '@/lib/conteudo';
 import { guardarDatas } from './calendario';
-import { COMO_CHEGAR, DIAS_2027, FIM_2027, INICIO_2027, MASCOTE, irParaInscricao } from './dados';
+import { COMO_CHEGAR, irParaInscricao } from './dados';
 
 /*
  * Entrada da abertura, o único movimento da página: os números das datas sobem
@@ -20,9 +21,9 @@ const MOVIMENTO = `
 `;
 
 /** Hora atual, a contar a cada segundo até ao arranque */
-function useAgora() {
+function useAgora(inicio: number) {
   const [agora, setAgora] = useState(() => Date.now());
-  const antes = agora < INICIO_2027;
+  const antes = agora < inicio;
   useEffect(() => {
     if (!antes) return;
     const id = window.setInterval(() => setAgora(Date.now()), 1000);
@@ -33,11 +34,13 @@ function useAgora() {
 
 /** Contagem até 10 de junho; durante e depois do torneio troca por uma frase */
 const Contagem: React.FC = () => {
-  const agora = useAgora();
-  if (agora >= FIM_2027) return <p className="font-display text-lg font-semibold uppercase">A ADSR Cup 2027 terminou a 20 de junho</p>;
-  if (agora >= INICIO_2027) return <p className="font-display text-lg font-semibold uppercase">A ADSR Cup 2027 está a decorrer</p>;
+  const cup = useEditavel('cup:2027');
+  const inicio = Date.parse(cup.inicio);
+  const agora = useAgora(inicio);
+  if (agora >= Date.parse(cup.fim)) return <p className="font-display text-lg font-semibold uppercase">A ADSR Cup 2027 terminou a 20 de junho</p>;
+  if (agora >= inicio) return <p className="font-display text-lg font-semibold uppercase">A ADSR Cup 2027 está a decorrer</p>;
 
-  const s = Math.floor((INICIO_2027 - agora) / 1000);
+  const s = Math.floor((inicio - agora) / 1000);
   const partes: [number, string][] = [
     [Math.floor(s / 86400), 'dias'],
     [Math.floor((s % 86400) / 3600), 'horas'],
@@ -69,6 +72,7 @@ const Contagem: React.FC = () => {
 
 /** Abertura da edição de 2027: título, as cinco datas, a inscrição e a contagem */
 export const Abertura: React.FC = () => {
+  const cup = useEditavel('cup:2027');
   let ordem = 0;
 
   return (
@@ -91,7 +95,7 @@ export const Abertura: React.FC = () => {
             className="absolute -right-[40vw] left-0 top-[48%] sm:left-[-14%] h-[30%] -skew-x-[14deg] bg-navy-800 shadow-[inset_0_3px_0_rgba(255,255,255,0.1)]"
           />
           <img
-            src={MASCOTE}
+            src={cup.mascote}
             alt="A mascote da ADSR Cup, de polegar para cima e com a bola debaixo do braço"
             width={671}
             height={1068}
@@ -103,8 +107,8 @@ export const Abertura: React.FC = () => {
           aria-label="Datas, em junho de 2027"
           className="col-span-2 mt-6 flex flex-wrap items-start gap-x-2.5 gap-y-3 sm:gap-x-4 md:mt-8 lg:col-span-1"
         >
-          {DIAS_2027.map(({ grupo, dias }) => (
-            <li key={dias[0].dia} className="flex flex-col gap-2">
+          {cup.dias.map(({ grupo, dias }, i) => (
+            <li key={i} className="flex flex-col gap-2">
               <div className="flex gap-1">
                 {dias.map(({ semana, dia }) => (
                   <span
@@ -135,7 +139,7 @@ export const Abertura: React.FC = () => {
             Inscrever equipa
             <ArrowRight size={18} aria-hidden="true" />
           </Btn>
-          <Btn variant="outline" onClick={guardarDatas}>
+          <Btn variant="outline" onClick={() => guardarDatas(cup)}>
             <CalendarPlus size={18} aria-hidden="true" />
             Guardar as datas
           </Btn>

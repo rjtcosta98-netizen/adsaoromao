@@ -1,5 +1,6 @@
 import React from "react";
 import { Trophy, Users } from "lucide-react";
+import { useParceiros } from "./patrocinadores/parceiros";
 
 type CupTeam = {
   name: string;
@@ -141,36 +142,6 @@ const ALL_PARTICIPANTS: CupTeam[] = (() => {
   return resultado;
 })();
 
-const SPONSORS = [
-  { name: "Element Group - Soluções Digitais", logo: "/images/patrocinadoresadsrcup/elementgroup.png", bg: "#0d1117" },
-  { name: "CDT Equipamentos", logo: "/images/patrocinadoresadsrcup/cdt.png" },
-  { name: "FDM CARTERET, NJ", logo: "/images/patrocinadoresadsrcup/fdm.png" },
-  { name: "Alves Bandeira", logo: "/images/patrocinadoresadsrcup/alvesbandeira.png", bg: "#1a3a8c" },
-  { name: "Climahotel", logo: "/images/patrocinadoresadsrcup/climahotel.png" },
-  { name: "Intermarché - São Romão", logo: "/images/patrocinadoresadsrcup/intermarche-sao-romao.png" },
-  { name: "Garcia & Gouveia - Serralharia Civil", logo: "/images/patrocinadoresadsrcup/garciaegouveia.png", lightBg: true },
-  { name: "EXPLISEIA - Centro de Explicações", logo: "/images/patrocinadoresadsrcup/expliseia.png", lightBg: true },
-  { name: "Cabeça da Velha - Restaurante", logo: "/images/patrocinadoresadsrcup/cabecadavelha.png", lightBg: true },
-  { name: "Padeirinhas da Estrela", logo: "/images/patrocinadoresadsrcup/Padeirinhas.png", lightBg: true },
-  { name: "Casa Albuquerque", logo: "/images/patrocinadoresadsrcup/casaalbuquerque.png", lightBg: true },
-  { name: "Matias Nature", logo: "/images/patrocinadoresadsrcup/matiasnature.png" },
-  { name: "Mota e Mota - Santa Eulália", logo: "/images/patrocinadoresadsrcup/motaemota.png" },
-  { name: "Radar da Sorte - Lotarias e Jogos, LDA", logo: "/images/patrocinadoresadsrcup/radar.png" },
-  { name: "Clínica de Fisioterapia - Daniela Abreu", logo: "/images/patrocinadoresadsrcup/daniela.png", lightBg: true },
-  { name: "Ricky - Música e Animação", logo: "/images/patrocinadoresadsrcup/ricky.png" },
-  { name: "Maquiseia", logo: "/images/patrocinadoresadsrcup/maquiseia.png" },
-  { name: "Montês Gin", logo: "/images/patrocinadoresadsrcup/montes.png" },
-  { name: "Beijo gelado", logo: "/images/patrocinadoresadsrcup/Beijogelado.jpeg", lightBg: true },
-  { name: "Ricardo Mota Félix - Mecânica Auto", logo: "/images/patrocinadoresadsrcup/ricardomota.png" },
-  { name: "Armando Pereira", logo: "/images/patrocinadoresadsrcup/armando.png", bg: "#f0f0f0" },
-  { name: "Grupo Martinauto", logo: "/images/patrocinadoresadsrcup/grupo.png", bg: "#009ed4" },
-  { name: "VISOR - Estúdios fotógrafos", logo: "/images/patrocinadoresadsrcup/visor.png", lightBg: true },
-  { name: "A&F - Mediação de Seguros", logo: "/images/patrocinadoresadsrcup/AF.jpeg", bg: "#1e5f87" },
-  { name: "Tavfer", logo: "/images/ADSRCUP/tavfer.png" },
-  { name: "Tavfer Hotéis", logo: "/images/ADSRCUP/tavfer hoteis.png" },
-  { name: "Tavfer Vinhos", logo: "/images/ADSRCUP/tavfer vinhos.png" },
-];
-
 /** Cabeçalho de secção: a mesma barra amarela usada no resto do site. */
 const TituloSeccao: React.FC<{ children: React.ReactNode; nota?: string }> = ({ children, nota }) => (
   <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8 md:mb-10">
@@ -206,6 +177,40 @@ const Crest: React.FC<CupTeam> = ({ name, image, initials, c1 = "#032d61", c2 = 
     </span>
   </div>
 );
+
+/** Os patrocinadores da ADSR Cup, os mesmos da página da Cup */
+const PatrocinadoresOficiais: React.FC = () => {
+  const { cup } = useParceiros();
+  return (
+    <div>
+      <TituloSeccao nota={`${cup.length} parceiros`}>Patrocinadores Oficiais</TituloSeccao>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4 lg:grid-cols-5">
+        {cup.map(({ nome, logo, fundo }) => (
+          <div
+            key={nome}
+            title={nome}
+            // Alguns logótipos são desenhados a branco sobre a cor da marca e
+            // desapareceriam num cartão branco: esses trazem `fundo` próprio.
+            style={{ background: fundo ?? "#ffffff" }}
+            className="group flex aspect-[3/2] items-center justify-center overflow-hidden rounded-lg border border-white/10 p-3 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-400/60 hover:shadow-xl sm:p-4"
+          >
+            {logo ? (
+              <img
+                src={logo}
+                alt={nome}
+                loading="lazy"
+                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <span className="text-center text-sm font-semibold text-navy-900">{nome}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const EventsSection: React.FC = () => (
   <section id="adsr-cup" className="bg-navy-900">
@@ -283,30 +288,7 @@ export const EventsSection: React.FC = () => (
         </div>
       </div>
 
-      {/* ── PATROCINADORES ── */}
-      <div>
-        <TituloSeccao nota={`${SPONSORS.length} parceiros`}>Patrocinadores Oficiais</TituloSeccao>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4 lg:grid-cols-5">
-          {SPONSORS.map((patrocinador) => (
-            <div
-              key={patrocinador.name}
-              title={patrocinador.name}
-              // Alguns logótipos são desenhados a branco sobre a cor da marca e
-              // desapareceriam num cartão branco: esses trazem `bg` próprio.
-              style={{ background: "bg" in patrocinador ? patrocinador.bg : "#ffffff" }}
-              className="group flex aspect-[3/2] items-center justify-center overflow-hidden rounded-lg border border-white/10 p-3 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-400/60 hover:shadow-xl sm:p-4"
-            >
-              <img
-                src={patrocinador.logo}
-                alt={patrocinador.name}
-                loading="lazy"
-                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+      <PatrocinadoresOficiais />
     </div>
   </section>
 );

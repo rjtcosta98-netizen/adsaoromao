@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react';
 import { Play, X, ChevronDown, ChevronUp } from 'lucide-react';
-import { GALLERY_VIDEOS, GalleryVideo } from '../constants';
+import { GalleryVideo } from '../constants';
+import { useEditavel } from '../lib/conteudo';
 
 export const GalleryVideos: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState<GalleryVideo | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const videos = GALLERY_VIDEOS;
+  const videos = useEditavel('videos');
 
   const openVideoModal = (video: GalleryVideo) => {
     setCurrentVideo(video);

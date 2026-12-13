@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Pause, Play } from 'lucide-react';
-import { SPONSORS } from '../constants';
-import { APOIOS_LOCAIS, DA_EPOCA, FOCO_CLARO, dominio } from './patrocinadores/dados';
-import { LogoMarca, TRATADOS, type Medidas } from './patrocinadores/logos';
+import { FOCO_CLARO, dominio } from './patrocinadores/dados';
+import { LogoMarca, type Medidas } from './patrocinadores/logos';
+import { useParceiros } from './patrocinadores/parceiros';
 import { Btn, Title, Wrap } from './ui/kit';
 
 /** Níveis que passam na faixa, pela ordem do rodapé; o principal fica parado à esquerda */
@@ -14,15 +14,18 @@ const NIVEIS = [
   { categoria: 'Apoio Local', rotulo: 'Apoio local' },
 ];
 
-const PRINCIPAL = SPONSORS.find((s) => s.category === 'Sponsor Principal');
-
-const GRUPOS = NIVEIS.map(({ categoria, rotulo }) => ({
-  rotulo,
-  marcas: SPONSORS.filter((s) => s.category === categoria),
-})).filter((g) => g.marcas.length > 0);
-
-/** Sítios das marcas, os mesmos da página de patrocinadores */
-const SITIO = new Map([...DA_EPOCA, ...APOIOS_LOCAIS].map((m) => [m.nome, m.sitio]));
+/** O principal, os níveis da faixa e os sítios das marcas, os mesmos da página de patrocinadores */
+const useNiveis = () => {
+  const { sponsors, daEpoca, apoiosLocais } = useParceiros();
+  return {
+    principal: sponsors.find((s) => s.category === 'Sponsor Principal'),
+    grupos: NIVEIS.map(({ categoria, rotulo }) => ({
+      rotulo,
+      marcas: sponsors.filter((s) => s.category === categoria),
+    })).filter((g) => g.marcas.length > 0),
+    sitios: new Map([...daEpoca, ...apoiosLocais].map((m) => [m.nome, m.sitio])),
+  };
+};
 
 /** Área ótica, altura e largura máximas: telemóvel e a partir de md */
 const PEQUENO: Medidas = [3400, 48, 140];
@@ -30,6 +33,7 @@ const GRANDE: Medidas = [5200, 60, 170];
 
 /** Uma volta da faixa: os níveis por ordem e, no fim, o convite. A cópia só existe para o ciclo não ter costura */
 const Volta: React.FC<{ reduzido: boolean; copia?: boolean }> = ({ reduzido, copia = false }) => {
+  const { grupos, sitios } = useNiveis();
   const foco = copia ? { tabIndex: -1 } : {};
   return (
     <ul
@@ -41,7 +45,7 @@ const Volta: React.FC<{ reduzido: boolean; copia?: boolean }> = ({ reduzido, cop
           : 'flex flex-none items-start gap-10 pr-10 md:gap-14 md:pr-14'
       }
     >
-      {GRUPOS.map(({ rotulo, marcas }) => (
+      {grupos.map(({ rotulo, marcas }) => (
         <li key={rotulo} className="flex flex-col gap-2.5">
           <span className="order-last whitespace-nowrap border-t border-line pt-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-mut">
             {rotulo}
@@ -52,7 +56,7 @@ const Volta: React.FC<{ reduzido: boolean; copia?: boolean }> = ({ reduzido, cop
             }`}
           >
             {marcas.map((s) => {
-              const sitio = SITIO.get(s.name);
+              const sitio = sitios.get(s.name);
               return sitio ? (
                 <a
                   key={s.name}
@@ -167,14 +171,15 @@ const useMovimentoReduzido = () => {
 export const QuemApoia: React.FC = () => {
   const reduzido = useMovimentoReduzido();
   const [parada, setParada] = useState(false);
-  const sitio = PRINCIPAL && SITIO.get(PRINCIPAL.name);
+  const { principal: patrocinador, sitios } = useNiveis();
+  const sitio = patrocinador && sitios.get(patrocinador.name);
 
-  const principal = PRINCIPAL && (
+  const principal = patrocinador && (
     <>
       <span className="grid h-[100px] place-items-center rounded-lg transition-transform duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover/principal:-translate-y-0.5 motion-reduce:transition-none md:h-[104px]">
         <img
-          src={TRATADOS[PRINCIPAL.name]?.src ?? PRINCIPAL.imageUrl}
-          alt={PRINCIPAL.name}
+          src={patrocinador.imageUrl}
+          alt={patrocinador.name}
           width={232}
           height={60}
           loading="lazy"

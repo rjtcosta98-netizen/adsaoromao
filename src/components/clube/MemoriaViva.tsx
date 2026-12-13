@@ -2,18 +2,20 @@ import React, { useState } from 'react';
 import { Film, Play } from 'lucide-react';
 import { Band, Btn } from '../ui/kit';
 import { ANCORA } from './Capitulos';
-import { DOCUMENTARIO, DOCUMENTARIO_CAPA } from './dados';
+import { capaDoDocumentario } from './dados';
+import { useEditavel } from '@/lib/conteudo';
 import { VideoCapa } from './VideoCapa';
 
 /** Capítulo «Memória Viva»: o documentário com testemunhos */
 export const MemoriaViva: React.FC = () => {
   const [aTocar, setATocar] = useState(false);
+  const { documentario } = useEditavel('clube:geral');
 
   return (
     <Band tom="deep" id="memoria-viva" className={ANCORA} inner="grid items-center gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-11">
       <VideoCapa
-        src={DOCUMENTARIO}
-        capa={DOCUMENTARIO_CAPA}
+        src={documentario}
+        capa={capaDoDocumentario(documentario)}
         rotulo="Ver o documentário Memória Viva"
         aTocar={aTocar}
         onTocar={() => setATocar(true)}

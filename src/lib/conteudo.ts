@@ -4,11 +4,13 @@ import type { NewsItem, Product } from '../types';
 import { RESERVAS, juntar, type Chave, type Reservas } from './reservas';
 
 /**
- * Notícias, peças da loja e álbuns publicados pela gestão no telemóvel
- * (tabelas noticias, produtos e albuns, fotografias no bucket `conteudo`).
+ * Notícias, peças da loja, álbuns e parceiros publicados pela gestão no telemóvel
+ * (tabelas noticias, produtos, albuns e parceiros, ficheiros no bucket `conteudo`).
  *
- * O site junta-os às constantes. Se o Supabase não responder, ficam só as
- * constantes, como antes. O pedido faz-se uma vez por carregamento do site.
+ * Depois da semente (`migrado`), cada lista que veio bem vem só da base de dados (`manda`).
+ * Antes dela, o site junta notícias, loja e álbuns às constantes e os parceiros ficam os das
+ * constantes. Se o Supabase não responder, ficam só as constantes, como antes. O pedido faz-se
+ * uma vez por carregamento do site.
  *
  * As consultas filtram o publicado mesmo com o RLS a fazê-lo: um gestor lê tudo,
  * e se este cliente um dia levar a sessão de um, os rascunhos continuam fora do site.
@@ -72,6 +74,8 @@ interface LinhaProduto {
   tamanhos: string[];
   fotos: string[];
   esgotado: boolean;
+  /** Só depois de gestao_tudo_migration.sql */
+  novo?: boolean;
 }
 
 interface LinhaAlbum {
@@ -92,7 +96,8 @@ const paraNoticia = (r: LinhaNoticia): NewsItem => ({
   excerpt: resumoDoTexto(r.texto),
   imageUrl: urlPublico(r.fotos[0]),
   content: r.texto,
-  images: r.fotos.slice(1).map(urlPublico),
+  // A imagem do texto das constantes (contentImageUrl) vem aqui no fim; uma repetida mostra-se uma vez
+  images: [...new Set(r.fotos.slice(1))].filter((f) => f !== r.fotos[0]).map(urlPublico),
 });
 
 const paraProduto = (r: LinhaProduto): Product => ({
@@ -104,6 +109,7 @@ const paraProduto = (r: LinhaProduto): Product => ({
   sizes: r.tamanhos.length ? r.tamanhos : undefined,
   images: r.fotos.map(urlPublico),
   soldOut: r.esgotado,
+  isNew: !!r.novo,
 });
 
 const paraAlbum = (r: LinhaAlbum): AlbumBruto => {
@@ -124,10 +130,30 @@ const paraAlbum = (r: LinhaAlbum): AlbumBruto => {
   };
 };
 
+export type Nivel = 'Sponsor Principal' | 'Parceiro Gold' | 'Patrocinador Técnico' | 'Parceiro Silver' | 'Apoio Local';
+
+/** Parceiro que o site mostra (ativo ou por renovar); `logo` já é o endereço público */
+export interface Parceiro {
+  id: number;
+  nome: string;
+  logo: string | null;
+  fundo: string | null;
+  sitio: string | null;
+  /** Sem nível não entra na lista da época, só na Cup se `na_cup` */
+  nivel: Nivel | null;
+  na_cup: boolean;
+}
+
+const paraParceiro = (r: Parceiro): Parceiro => ({ ...r, logo: r.logo ? urlPublico(r.logo) : null });
+
+type Lista = 'noticias' | 'produtos' | 'albuns' | 'parceiros';
+
 export interface ConteudoRemoto {
   noticias: NewsItem[];
   produtos: Product[];
   albuns: AlbumBruto[];
+  /** Pela ordem da tabela */
+  parceiros: Parceiro[];
   /** Tabela conteudos, por chave (vídeos, plantéis, clube, Cup); vazio enquanto carrega ou se falhou */
   conteudos: Record<string, unknown>;
   /**
@@ -135,7 +161,11 @@ export interface ConteudoRemoto {
    * deixam de se juntar. Antes dela, o site junta como sempre e nada se perde.
    */
   migrado: boolean;
+  /** Listas em que a base de dados manda: `migrado` e a consulta dessa tabela correu bem */
+  manda: Record<Lista, boolean>;
 }
+
+const NADA_MANDA: Record<Lista, boolean> = { noticias: false, produtos: false, albuns: false, parceiros: false };
 
 // Sem resposta ao fim deste tempo, o site fica com as constantes
 const LIMITE_MS = 8000;
@@ -174,10 +204,11 @@ function carregarConteudo(): Promise<ConteudoRemoto> {
           .order('data', { ascending: false })
           .abortSignal(corte.signal),
       ),
+      // '*' e não as colunas pelo nome: antes de gestao_tudo_migration.sql não há `novo`, e pedi-la partia a consulta
       linhas<LinhaProduto>(
         supabase
           .from('produtos')
-          .select('id, nome, preco, categoria, tamanhos, fotos, esgotado')
+          .select('*')
           .eq('visivel', true)
           .order('created_at', { ascending: false })
           .abortSignal(corte.signal),
@@ -191,17 +222,34 @@ function carregarConteudo(): Promise<ConteudoRemoto> {
           .abortSignal(corte.signal),
       ),
       linhas<{ chave: string; dados: unknown }>(supabase.from('conteudos').select('chave, dados').abortSignal(corte.signal)),
-    ]).then(([noticias, produtos, albuns, conteudos]) => {
+      linhas<Parceiro>(
+        supabase
+          .from('parceiros')
+          .select('id, nome, logo, fundo, sitio, nivel, na_cup')
+          .neq('estado', 'terminado')
+          .order('ordem')
+          .order('id')
+          .abortSignal(corte.signal),
+      ),
+    ]).then(([noticias, produtos, albuns, conteudos, parceiros]) => {
       clearTimeout(relogio);
+      const migrado = !!conteudos?.length;
       const conteudo: ConteudoRemoto = {
         noticias: converter(noticias, paraNoticia),
         produtos: converter(produtos, paraProduto),
         albuns: converter(albuns, paraAlbum),
+        parceiros: (parceiros ?? []).map(paraParceiro),
         conteudos: Object.fromEntries((conteudos ?? []).map((c) => [c.chave, c.dados])),
-        migrado: !!conteudos?.length,
+        migrado,
+        manda: {
+          noticias: migrado && !!noticias,
+          produtos: migrado && !!produtos,
+          albuns: migrado && !!albuns,
+          parceiros: migrado && !!parceiros,
+        },
       };
       // Falhou alguma: a próxima montagem volta a tentar em vez de ficar presa ao erro.
-      // A tabela conteudos fica de fora: antes de gestao_tudo_migration.sql ainda não existe.
+      // As tabelas conteudos e parceiros ficam de fora: antes de gestao_tudo_migration.sql ainda não existem.
       if (!noticias || !produtos || !albuns) pedido = null;
       else pronto = conteudo;
       return conteudo;
@@ -213,7 +261,7 @@ function carregarConteudo(): Promise<ConteudoRemoto> {
 /** Vazio enquanto carrega e quando o Supabase não responde; `aCarregar` só no primeiro pedido */
 export function useConteudo() {
   const [estado, setEstado] = useState<ConteudoRemoto & { aCarregar: boolean }>(() =>
-    pronto ? { ...pronto, aCarregar: false } : { noticias: [], produtos: [], albuns: [], conteudos: {}, migrado: false, aCarregar: true },
+    pronto ? { ...pronto, aCarregar: false } : { noticias: [], produtos: [], albuns: [], parceiros: [], conteudos: {}, migrado: false, manda: NADA_MANDA, aCarregar: true },
   );
 
   useEffect(() => {

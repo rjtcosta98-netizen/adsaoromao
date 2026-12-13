@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, ReactNode, useMemo, useCall
 import { LATEST_RESULTS, NEWS_ITEMS, PRODUCTS, UPCOMING_MATCHES } from '../constants';
 import { MatchResult, NewsItem, Product, CartItem } from '../types';
 import { useConteudo } from '../lib/conteudo';
+import { escolher } from '../lib/escolher';
 
 interface DataContextType {
   matches: MatchResult[];
@@ -34,14 +35,14 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const remoto = useConteudo();
 
-  // O publicado na gestão entra antes das constantes; um id repetido fica com a constante
+  // Migrada a tabela, só ela; antes disso o publicado na gestão entra antes das constantes
   const newsJuntas = useMemo(
-    () => [...remoto.noticias.filter((r) => !news.some((n) => n.id === r.id)), ...news],
-    [remoto.noticias, news],
+    () => escolher(remoto.noticias, news, remoto.manda.noticias),
+    [remoto.noticias, news, remoto.manda.noticias],
   );
   const productsJuntos = useMemo(
-    () => [...remoto.produtos.filter((r) => !products.some((p) => p.id === r.id)), ...products],
-    [remoto.produtos, products],
+    () => escolher(remoto.produtos, products, remoto.manda.produtos),
+    [remoto.produtos, products, remoto.manda.produtos],
   );
 
   const updateMatch = useCallback((id: number, data: Partial<MatchResult>) => {

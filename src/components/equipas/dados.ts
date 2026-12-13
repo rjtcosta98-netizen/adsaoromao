@@ -181,7 +181,7 @@ export const MELHOR_JOGADOR = {
 export const FOTO_SENIORES = 'https://ik.imagekit.io/elementgroup/ADSR/Equipa%20ADSR';
 
 export interface FotoGrupo {
-  /** public/images/plantel/<ficheiro>.jpg (1600 px) e <ficheiro>-800.jpg */
+  /** public/images/plantel/<ficheiro>.jpg (1600 px) e <ficheiro>-800.jpg, ou um endereço completo (fotoGrupo.ts) */
   ficheiro: string;
   /** Altura da versão de 1600 px */
   altura: number;

@@ -3,6 +3,7 @@ import { GALLERY_ALBUMS } from '../../constants';
 import { CLUBE } from '../../lib/jogos';
 import { type AlbumBruto, useConteudo } from '../../lib/conteudo';
 import { epocaCurta, epocaDesportiva } from '../../lib/epoca';
+import { escolher } from '../../lib/escolher';
 import { getPageRoute } from '../../lib/routes';
 import { dataTexto, lerData, maisRecentes } from '../noticias/datas';
 
@@ -111,13 +112,13 @@ function normalizar(a: AlbumBruto): Album {
 /** Todos os álbuns, do mais recente para o mais antigo */
 export const ALBUNS: Album[] = maisRecentes(GALLERY_ALBUMS, (a) => a.date).map(normalizar);
 
-/** ALBUNS com os publicados na gestão; um id repetido fica com a constante */
+/** Migrada a tabela, só os álbuns dela; antes disso ALBUNS com os publicados na gestão */
 export function useAlbuns(): { albuns: Album[]; aCarregar: boolean } {
-  const { albuns: remotos, aCarregar } = useConteudo();
+  const { albuns: remotos, manda, aCarregar } = useConteudo();
   const albuns = useMemo(() => {
-    const novos = remotos.filter((r) => !GALLERY_ALBUMS.some((a) => a.id === r.id));
-    return novos.length ? maisRecentes<AlbumBruto>([...novos, ...GALLERY_ALBUMS], (a) => a.date).map(normalizar) : ALBUNS;
-  }, [remotos]);
+    const lista = escolher<AlbumBruto>(remotos, GALLERY_ALBUMS, manda.albuns);
+    return lista === GALLERY_ALBUMS ? ALBUNS : maisRecentes(lista, (a) => a.date).map(normalizar);
+  }, [remotos, manda.albuns]);
   return { albuns, aCarregar };
 }
 

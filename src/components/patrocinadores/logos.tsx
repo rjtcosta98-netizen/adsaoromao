@@ -1,8 +1,8 @@
 import React from 'react';
 
 export interface Tratado {
-  /** Sem `src`, usa o ficheiro de SPONSORS */
-  src?: string;
+  /** O ficheiro tratado: é por ele que LogoMarca encontra o tratamento */
+  src: string;
   w: number;
   h: number;
   /** Os símbolos altos pesam mais à vista: encolhem um pouco */
@@ -16,8 +16,9 @@ export interface Tratado {
 /*
  * Logótipos tratados para fundo claro: recortados e com o fundo transparente,
  * sem redesenhar nada. O da Climahotel é só o símbolo; o nome fica no alt.
- * Na faixa, uma marca que não esteja aqui aparece com o ficheiro de SPONSORS;
- * em «Todos os parceiros», com o nome.
+ * Indexado pelo nome porque a semente (scripts/semente) liga cada marca ao seu
+ * ficheiro; o site procura pelo ficheiro, e um logótipo novo da gestão, que não
+ * está aqui, leva o tratamento por defeito.
  *
  * Os da ADSR Cup vêm de public/images/patrocinadoresadsrcup, recortados ao
  * conteúdo. Os que lá tinham fundo branco mantêm-no: só assentam em branco.
@@ -58,6 +59,11 @@ export const TRATADOS: Record<string, Tratado> = {
   'EXPLISEIA - Centro de Explicações': { src: '/images/patrocinadores/expliseia.png', w: 351, h: 80 },
 };
 
+const POR_FICHEIRO = new Map(Object.values(TRATADOS).map((t) => [t.src, t]));
+
+/** O tratamento do logótipo com este ficheiro, se o houver */
+export const tratadoDe = (ficheiro?: string) => (ficheiro ? POR_FICHEIRO.get(ficheiro) : undefined);
+
 /** Área ótica, altura e largura máximas */
 export type Medidas = [number, number, number];
 
@@ -82,9 +88,8 @@ interface LogoMarcaProps {
 }
 
 /** O logótipo tratado no tamanho da sua área ótica; cresce um pouco com o rato por cima de `group/logo` */
-export const LogoMarca: React.FC<LogoMarcaProps> = ({ nome, imageUrl, pequeno, grande, className = '' }) => {
-  const t = TRATADOS[nome];
-  const src = t?.src ?? imageUrl;
+export const LogoMarca: React.FC<LogoMarcaProps> = ({ nome, imageUrl: src, pequeno, grande, className = '' }) => {
+  const t = tratadoDe(src);
   if (!src) return <span className="whitespace-nowrap font-display text-lg font-semibold uppercase text-navy-900">{nome}</span>;
   if (!t) return <img src={src} alt={nome} loading="lazy" className="h-12 w-auto max-w-[150px] object-contain" />;
 

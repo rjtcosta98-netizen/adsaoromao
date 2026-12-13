@@ -26,7 +26,8 @@ export const DOCUMENTARIO =
   'https://res.cloudinary.com/db3y3teyv/video/upload/v1773052114/FDownloader.Net_AQOPj2aEXlpqSH_jId16wS05HmZTB1hr360SeKz2Tq8iEfTWq8rGqU3wMg1vA_GBLE4BuR8nmjD-GauoRZ9uI4vzOCnSO4WxR52zfyO7JooL1w_720p__HD_teiilb.mp4';
 
 // O Cloudinary gera a capa trocando a extensão para .jpg
-export const DOCUMENTARIO_CAPA = DOCUMENTARIO.replace('/video/upload/', '/video/upload/so_0,f_jpg,q_80/').replace('.mp4', '.jpg');
+export const capaDoDocumentario = (video: string) =>
+  video.replace('/video/upload/', '/video/upload/so_0,f_jpg,q_80/').replace('.mp4', '.jpg');
 
 /** Os capítulos da página, pela ordem da sub-navegação */
 export const CAPITULOS = [

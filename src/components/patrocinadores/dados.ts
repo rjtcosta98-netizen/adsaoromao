@@ -1,18 +1,14 @@
 // Dados do media kit, todos tirados do código atual (constants.ts e a lista da página anterior).
+// Com a tabela parceiros migrada, o site usa-a (useParceiros); estas listas ficam de reserva e para a semente.
 import { SPONSORS } from '../../constants';
+import { NIVEIS } from './listas';
 
 export interface Marca {
   nome: string;
   sitio?: string;
+  /** O ficheiro do logótipo; é por ele que LogoMarca encontra o tratamento */
+  ficheiro?: string;
 }
-
-/** Níveis e ordem do rodapé: são decisão do clube */
-const NIVEIS = [
-  { categoria: 'Sponsor Principal', etiqueta: 'Principal' },
-  { categoria: 'Parceiro Gold', etiqueta: 'Gold' },
-  { categoria: 'Patrocinador Técnico', etiqueta: 'Técnico' },
-  { categoria: 'Parceiro Silver', etiqueta: 'Silver' },
-];
 
 /** Sítios das marcas, os mesmos da página anterior; as que lá tinham «#» ficam sem ligação */
 const SITIOS: Record<string, string> = {

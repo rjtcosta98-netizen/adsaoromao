@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { Band, Card, Title } from '../ui/kit';
 import { ANCORA } from './Capitulos';
-import { MANDATO, ORGAOS, PRESIDENTE, type Orgao } from './dados';
+import type { Orgao } from './dados';
+import { useEditavel } from '@/lib/conteudo';
 
 const CELULA = 'border-b border-[#e2e8f1] px-2 py-2.5 sm:px-3.5 sm:py-3';
 
@@ -50,11 +51,12 @@ const Tabela: React.FC<{ orgao: Orgao }> = ({ orgao }) => {
 
 /** Capítulo «Órgãos sociais»: o presidente em destaque e cada órgão na sua tabela */
 export const OrgaosSociais: React.FC = () => {
-  const [direcao, ...outros] = ORGAOS;
+  const { mandato, presidente, orgaos } = useEditavel('clube:orgaos');
+  const [direcao, ...outros] = orgaos;
   const [semFoto, setSemFoto] = useState(false);
   return (
     <Band tom="bone" id="orgaos-sociais" className={ANCORA}>
-      <Title>Órgãos sociais {MANDATO}</Title>
+      <Title>Órgãos sociais {mandato}</Title>
       <div className="grid items-start gap-7 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card className="flex flex-col items-start gap-4 p-[26px]">
           {semFoto ? (
@@ -62,7 +64,7 @@ export const OrgaosSociais: React.FC = () => {
               aria-hidden="true"
               className="grid size-[112px] place-items-center rounded-full bg-navy-900 font-display text-[40px] font-bold text-yellow-400"
             >
-              {iniciais(PRESIDENTE.nome)}
+              {iniciais(presidente.nome)}
             </span>
           ) : (
             // Decorativa: o nome e o cargo vêm logo abaixo, não se leem duas vezes
@@ -77,9 +79,9 @@ export const OrgaosSociais: React.FC = () => {
             />
           )}
           <div>
-            <p className="font-display text-[28px] font-bold uppercase leading-[1.05] text-navy-900">{PRESIDENTE.nome}</p>
+            <p className="font-display text-[28px] font-bold uppercase leading-[1.05] text-navy-900">{presidente.nome}</p>
             <p className="mt-2 text-mut">
-              {PRESIDENTE.cargo} · <span className="whitespace-nowrap tabular-nums">sócio n.º {PRESIDENTE.socio}</span>
+              {presidente.cargo} · <span className="whitespace-nowrap tabular-nums">sócio n.º {presidente.socio}</span>
             </p>
           </div>
           <Link
@@ -90,7 +92,7 @@ export const OrgaosSociais: React.FC = () => {
             Falar com a direção
           </Link>
         </Card>
-        <Tabela orgao={direcao} />
+        {direcao && <Tabela orgao={direcao} />}
       </div>
       <div className="mt-7 grid items-start gap-7 md:grid-cols-2">
         {outros.map((orgao) => (

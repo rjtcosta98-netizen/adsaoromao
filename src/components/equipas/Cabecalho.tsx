@@ -5,7 +5,10 @@ import { Wrap } from '../ui/kit';
 import { ehADSR } from '../../lib/classificacoes';
 import { dataCurta, desfecho } from '../../lib/jogos';
 import { epocaCurta } from '../../lib/epoca';
-import { FOTOS_GRUPO, FOTO_SENIORES, cartazes, plantelPorPosicao, treinadores, type DadosEquipa } from './dados';
+import { useEditavel } from '../../lib/conteudo';
+import { chaveEquipa } from '../../lib/reservas';
+import { FOTO_SENIORES, cartazes, plantelPorPosicao, treinadores, type DadosEquipa } from './dados';
+import { fontesFotoGrupo } from './fotoGrupo';
 import { FOCO, contar, juntar } from './pecas';
 import { Topo } from './Topo';
 
@@ -89,14 +92,15 @@ const CopiarLigacao: React.FC<{ slug: string; className?: string }> = ({ slug, c
 
 /** Capa da equipa: escalões, fotografia de grupo, nome e os dois números da época */
 export const Cabecalho: React.FC<{ d: DadosEquipa }> = ({ d }) => {
-  const e = d.escalao;
+  const editavel = useEditavel(chaveEquipa(d.escalao.slug));
+  const e = { ...d.escalao, secoes: editavel.secoes };
   // A capa não volta a montar ao mudar de escalão (o foco fica no escalão escolhido),
   // por isso as falhas guardam o escalão a que pertencem
   const [fotoFalhou, setFotoFalhou] = useState<string | null>(null);
   const foto = e.formacao ? cartazes(e)[0]?.image : FOTO_SENIORES;
   // Fotografia de grupo; se falhar, volta o cabeçalho de antes
   const [grupoFalhou, setGrupoFalhou] = useState<string | null>(null);
-  const grupo = grupoFalhou === e.slug ? undefined : FOTOS_GRUPO[e.chave];
+  const grupo = grupoFalhou === e.slug ? null : editavel.foto;
 
   const competicao = d.tabela[0]?.competicao ?? d.proximos[0]?.competicao ?? d.resultados[0]?.competicao ?? null;
   const nomesTreinadores = treinadores(e).map((m) => m.name);
@@ -135,24 +139,24 @@ export const Cabecalho: React.FC<{ d: DadosEquipa }> = ({ d }) => {
   const ultimo = d.resultados[0];
   const erroJogos = 'Não foi possível carregar os jogos';
 
-  const caminho = grupo ? `/images/plantel/${grupo.ficheiro}` : '';
+  const fontes = grupo && fontesFotoGrupo(grupo.ficheiro);
 
   return (
     <section className="bg-navy-950 pt-5 text-white md:pt-7" aria-labelledby="equipa-nome">
       <Wrap>
         <Topo atual={e} />
         {/* A fotografia ocupa a largura do conteúdo em 2:1; no telemóvel vai de ponta a ponta e inteira */}
-        {grupo && (
+        {grupo && fontes && (
           <a
             key={e.slug}
-            href={`${caminho}.jpg`}
+            href={fontes.grande}
             target="_blank"
             rel="noopener noreferrer"
             className={`-mx-5 mt-[18px] block cursor-zoom-in overflow-hidden bg-navy-900 md:mx-0 md:mt-6 md:rounded-lg ${FOCO_DENTRO}`}
           >
             <img
-              src={`${caminho}.jpg`}
-              srcSet={`${caminho}-800.jpg 800w, ${caminho}.jpg 1600w`}
+              src={fontes.grande}
+              srcSet={fontes.pequena ? `${fontes.pequena} 800w, ${fontes.grande} 1600w` : undefined}
               sizes="(min-width: 1280px) 1152px, (min-width: 768px) calc(100vw - 80px), 100vw"
               width={1600}
               height={grupo.altura}

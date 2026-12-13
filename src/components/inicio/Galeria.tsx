@@ -2,10 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, X } from 'lucide-react';
 import { Band, Title } from '../ui/kit';
-import { GALLERY_ALBUMS, GALLERY_VIDEOS, type GalleryVideo } from '../../constants';
-import { useConteudo } from '../../lib/conteudo';
-
-type Album = (typeof GALLERY_ALBUMS)[number];
+import type { GalleryVideo } from '../../constants';
+import { useEditavel } from '../../lib/conteudo';
+import { useAlbuns, type Album } from '../galeria/albuns';
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400';
 const MOSAICO = 'group relative min-h-[120px] overflow-hidden rounded-lg text-left';
@@ -14,13 +13,13 @@ const LEGENDA = 'absolute bottom-3 left-3.5 right-3.5 text-white';
 const fotos = (n: number) => (n === 1 ? '1 foto' : `${n} fotos`);
 
 const TileAlbum: React.FC<{ album: Album; className?: string }> = ({ album, className = '' }) => (
-  <Link to={`/galeria/${album.id}`} className={`${MOSAICO} ${FOCO} ${className}`}>
-    <img src={album.coverImage} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+  <Link to={album.rota} className={`${MOSAICO} ${FOCO} ${className}`}>
+    <img src={album.capa} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
     <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(2,26,60,.92),rgba(2,26,60,0)_62%)]" />
     <span className={LEGENDA}>
-      <b className="line-clamp-2 block text-[15px] font-semibold leading-[1.25]">{album.title}</b>
+      <b className="line-clamp-2 block text-[15px] font-semibold leading-[1.25]">{album.titulo}</b>
       <span className="text-xs text-white/85">
-        {album.date} · {fotos(album.photos.length)}
+        {album.data} · {fotos(album.fotos.length)}
       </span>
     </span>
   </Link>
@@ -96,10 +95,9 @@ const Leitor: React.FC<{ video: GalleryVideo; onFechar: () => void }> = ({ video
 export const Galeria: React.FC = () => {
   const [video, setVideo] = useState<GalleryVideo | null>(null);
   const fecharVideo = React.useCallback(() => setVideo(null), []);
-  // Os álbuns publicados na gestão (já do mais recente para o mais antigo) abrem o mosaico
-  const { albuns: novos } = useConteudo();
-  const [a1, a2, a3] = [...novos.filter((r) => !GALLERY_ALBUMS.some((a) => a.id === r.id)), ...GALLERY_ALBUMS];
-  const [v1, v2] = GALLERY_VIDEOS;
+  // Os álbuns da galeria, com os publicados na gestão, do mais recente para o mais antigo
+  const [a1, a2, a3] = useAlbuns().albuns;
+  const [v1, v2] = useEditavel('videos');
 
   return (
     <Band tom="deep" id="galeria">

@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, FileText, Mail, MessageCircle, Pause, Play, type LucideIcon } from 'lucide-react';
 import { Wrap } from '../ui/kit';
 import { EMAIL, TELEFONE } from '../contactos/dados';
-import { CLUBES, DATAS_2027, DIAS_2027, LISTA_CLUBES, TOTAL_EQUIPAS } from '../cup/dados';
+import { participantes, totalEquipas } from '../cup/dados';
+import { useEditavel } from '../../lib/conteudo';
+import type { ClubeCup } from '../../lib/reservas';
 import { MAIL_INSCRICAO, WHATSAPP_INSCRICAO } from '../cup/Torneio';
 import { iniciais } from '../cup/Clubes';
 
@@ -94,17 +96,14 @@ const Emblema: React.FC<{ logo: string | null; nome: string; decorativo: boolean
   );
 };
 
-// Os clubes que jogaram em 2026, pela ordem da lista da página da ADSR Cup
-const PARTICIPANTES = Object.values(CLUBES).filter(({ nome }) => LISTA_CLUBES.includes(nome));
-
 /** Uma volta da faixa; a cópia só existe para o ciclo não ter costura e fica escondida do leitor de ecrã */
-const Volta: React.FC<{ perto: boolean; copia?: boolean }> = ({ perto, copia = false }) => (
+const Volta: React.FC<{ clubes: ClubeCup[]; perto: boolean; copia?: boolean }> = ({ clubes, perto, copia = false }) => (
   <ul
     aria-label={copia ? undefined : 'Clubes que jogaram em 2026'}
     aria-hidden={copia || undefined}
     className={`flex flex-none gap-2.5 pr-2.5 motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:pr-0 ${copia ? 'motion-reduce:hidden' : ''}`}
   >
-    {PARTICIPANTES.map(({ nome, logo }) => (
+    {clubes.map(({ nome, logo }) => (
       <li key={nome} title={nome} className="relative aspect-square w-[50px] flex-none rounded-md bg-white md:w-[58px]">
         {/* Caixa absoluta: os emblemas altos não esticam a célula */}
         <span className="absolute inset-[13%] flex">
@@ -120,6 +119,10 @@ export const AnuncioCup: React.FC = () => {
   const [faixa, perto] = usePerto<HTMLDivElement>('600px 0px');
   const [inscricoes, aVista] = usePerto<HTMLHeadingElement>('0px 0px -10% 0px');
   const [parada, setParada] = useState(false);
+  const cup = useEditavel('cup:2027');
+  const dadosClubes = useEditavel('cup:clubes');
+  // Os clubes que jogaram em 2026, pela ordem da lista da página da ADSR Cup
+  const clubes = participantes(dadosClubes);
 
   return (
     <section id="adsr-cup" className="relative overflow-hidden bg-navy-950 text-white">
@@ -151,11 +154,11 @@ export const AnuncioCup: React.FC = () => {
             com cinco dias de jogos.
           </p>
 
-          <ol aria-label={`Dias de jogo: ${DATAS_2027}`} className="mt-[22px] flex gap-2 min-[360px]:gap-2.5 md:mt-[26px] md:gap-3.5">
-            {DIAS_2027.map(({ grupo, dias }) => {
+          <ol aria-label={`Dias de jogo: ${cup.datas}`} className="mt-[22px] flex gap-2 min-[360px]:gap-2.5 md:mt-[26px] md:gap-3.5">
+            {cup.dias.map(({ grupo, dias }, i) => {
               const feriado = grupo === 'Feriado';
               return (
-                <li key={dias[0].dia} className="flex flex-col gap-2">
+                <li key={i} className="flex flex-col gap-2">
                   <div className="flex gap-1">
                     {dias.map(({ semana, dia }) => (
                       <span
@@ -263,7 +266,7 @@ export const AnuncioCup: React.FC = () => {
       <div className="relative border-t border-white/[0.12] bg-navy-900">
         <Wrap className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3.5 pb-5 pt-[18px] motion-reduce:grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)_auto] md:gap-x-7 md:py-5 md:motion-reduce:grid-cols-[200px_minmax(0,1fr)]">
           <p className="text-balance text-[14.5px] leading-[1.45] text-white/[0.82]">
-            Em 2026 jogaram cá <b className="text-white">{TOTAL_EQUIPAS} equipas</b> de <b className="text-white">{LISTA_CLUBES.length} clubes</b>.
+            Em 2026 jogaram cá <b className="text-white">{totalEquipas(dadosClubes.escaloes)} equipas</b> de <b className="text-white">{clubes.length} clubes</b>.
           </p>
           {/* Pausa da faixa, como na de patrocinadores; com movimento reduzido a faixa já está parada */}
           <button
@@ -284,10 +287,10 @@ export const AnuncioCup: React.FC = () => {
           >
             <div
               className="flex w-max animate-faixa hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none"
-              style={{ '--dur': `${PARTICIPANTES.length * 2.8}s`, ...(parada && { animationPlayState: 'paused' }) } as React.CSSProperties}
+              style={{ '--dur': `${clubes.length * 2.8}s`, ...(parada && { animationPlayState: 'paused' }) } as React.CSSProperties}
             >
-              <Volta perto={perto} />
-              <Volta perto={perto} copia />
+              <Volta clubes={clubes} perto={perto} />
+              <Volta clubes={clubes} perto={perto} copia />
             </div>
           </div>
         </Wrap>

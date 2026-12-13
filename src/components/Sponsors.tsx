@@ -1,13 +1,14 @@
 
 
 import React from 'react';
-import { SPONSORS } from '../constants';
+import { useParceiros } from './patrocinadores/parceiros';
 
 interface SponsorsProps {
   onNavigate?: (page: string) => void;
 }
 
 export const Sponsors: React.FC<SponsorsProps> = ({ onNavigate }) => {
+  const { sponsors } = useParceiros();
   return (
     <div className="bg-white py-12 md:py-20 relative overflow-hidden">
 
@@ -24,7 +25,7 @@ export const Sponsors: React.FC<SponsorsProps> = ({ onNavigate }) => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
-          {SPONSORS.map((sponsor) => (
+          {sponsors.map((sponsor) => (
             /* Cartão do logótipo: contorno e sombra visíveis para não desaparecer sobre o invólucro branco */
             <div key={sponsor.id} className="group rounded-lg border border-navy-900/10 bg-white p-3 sm:p-4 shadow-[0_10px_30px_rgba(3,21,58,0.07)] transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-400/60 hover:shadow-[0_24px_60px_rgba(3,21,58,0.12)]">
 

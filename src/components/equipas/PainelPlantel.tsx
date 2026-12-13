@@ -1,8 +1,9 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Band, Chip, Tag, Title } from '../ui/kit';
 import { epocaCurta } from '../../lib/epoca';
+import { useEditavel } from '../../lib/conteudo';
+import { chaveEquipa } from '../../lib/reservas';
 import {
-  MELHOR_JOGADOR,
   cartazes,
   equipaTecnica,
   funcao,
@@ -177,29 +178,33 @@ const CartaoJogador: React.FC<{ j: Jogador }> = ({ j }) => {
   );
 };
 
-const MelhorJogador: React.FC = () => (
-  <Fila titulo={`Melhor jogador ${MELHOR_JOGADOR.epoca}`} nota="Votado pelos adeptos">
-    <div className="grid items-end gap-4 md:grid-cols-2">
-      <img
-        src={MELHOR_JOGADOR.imagem}
-        alt={`Cartaz de ${MELHOR_JOGADOR.nome}, jogador do ano ${MELHOR_JOGADOR.epoca}`}
-        width={1672}
-        height={941}
-        loading="lazy"
-        decoding="async"
-        className={`h-auto w-full rounded-md bg-navy-950 ${SOMBRA}`}
-      />
-      <div className="flex flex-col items-start gap-1.5">
-        <b className="font-display text-[22px] font-bold uppercase leading-none text-navy-900 md:text-[26px]">{MELHOR_JOGADOR.nome}</b>
-        <span className="text-[13px] text-mut">{MELHOR_JOGADOR.posicao}</span>
+const MelhorJogador: React.FC = () => {
+  const melhor = useEditavel('melhor_jogador');
+  return (
+    <Fila titulo={`Melhor jogador ${melhor.epoca}`} nota="Votado pelos adeptos">
+      <div className="grid items-end gap-4 md:grid-cols-2">
+        <img
+          src={melhor.imagem}
+          alt={`Cartaz de ${melhor.nome}, jogador do ano ${melhor.epoca}`}
+          width={1672}
+          height={941}
+          loading="lazy"
+          decoding="async"
+          className={`h-auto w-full rounded-md bg-navy-950 ${SOMBRA}`}
+        />
+        <div className="flex flex-col items-start gap-1.5">
+          <b className="font-display text-[22px] font-bold uppercase leading-none text-navy-900 md:text-[26px]">{melhor.nome}</b>
+          <span className="text-[13px] text-mut">{melhor.posicao}</span>
+        </div>
       </div>
-    </div>
-  </Fila>
-);
+    </Fila>
+  );
+};
 
 const PlantelSenior: React.FC<{ d: DadosEquipa }> = ({ d }) => {
   const [ordem, setOrdem] = useState<'posicao' | 'nome'>('posicao');
-  const grupos = useMemo(() => plantelPorPosicao(d.escalao), [d.escalao]);
+  const { secoes } = useEditavel(chaveEquipa(d.escalao.slug));
+  const grupos = useMemo(() => plantelPorPosicao({ ...d.escalao, secoes }), [d.escalao, secoes]);
   const todos = useMemo(
     () => grupos.flatMap((g) => g.jogadores).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')),
     [grupos],
@@ -250,7 +255,7 @@ const CartaoTecnico: React.FC<{ nome: string; detalhe: string; src?: string }> =
 };
 
 const PlantelFormacao: React.FC<{ d: DadosEquipa }> = ({ d }) => {
-  const e = d.escalao;
+  const e = { ...d.escalao, secoes: useEditavel(chaveEquipa(d.escalao.slug)).secoes };
   const tecnica = equipaTecnica(e);
   const [falhados, setFalhados] = useState<Set<number>>(() => new Set());
   const lista = cartazes(e).filter((c) => !falhados.has(c.id));

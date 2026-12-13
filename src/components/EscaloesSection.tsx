@@ -4,12 +4,13 @@ import { ArrowRight, Camera } from 'lucide-react';
 import { SQUAD_DATA } from '../constants';
 import { SquadSection } from '../types';
 import { slugEscalao } from '../lib/escaloes';
+import { useConteudo } from '../lib/conteudo';
+import { juntar } from '../lib/juntar';
+import { RESERVAS, chaveEquipa } from '../lib/reservas';
 
 interface EscaloesSectionProps {
   onNavigate: (page: string, id?: number) => void;
 }
-
-const SQUAD = SQUAD_DATA as Record<string, SquadSection[]>;
 
 // Os seniores não têm artwork de apresentação 26/27 como as camadas jovens,
 // por isso a capa é a fotografia oficial de equipa.
@@ -25,8 +26,12 @@ function capaDoEscalao(nome: string, seccoes: SquadSection[]): string {
 
 export const EscaloesSection: React.FC<EscaloesSectionProps> = ({ onNavigate }) => {
   const navegar = useNavigate();
+  const { conteudos } = useConteudo();
 
-  const escaloes = Object.entries(SQUAD).map(([nome, seccoes]) => {
+  // Os escalões são as chaves do SQUAD_DATA; as secções vêm da gestão (equipa:<slug>)
+  const escaloes = Object.keys(SQUAD_DATA).map((nome) => {
+    const chave = chaveEquipa(slugEscalao(nome));
+    const seccoes = juntar(RESERVAS[chave], conteudos[chave]).secoes;
     // 'JUVENIS (U16)' parte-se em título + sigla para caber na linha única.
     const partes = nome.match(/^(.+?)\s*\((U\d+)\)$/);
     return {

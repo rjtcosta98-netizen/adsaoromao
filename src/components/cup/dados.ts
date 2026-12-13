@@ -4,6 +4,7 @@
  * fotografias em public/images/ADSRCUP.
  */
 
+import type { ClubeCup, EscalaoCup } from '../../lib/reservas';
 import { irPara } from '../socios/dados';
 
 // Edição de 2027: só o que o cartaz confirma. Escalões, horários e preços ainda não saíram.
@@ -15,10 +16,6 @@ export const DIAS_2027 = [
   { grupo: 'Fim de semana', dias: [{ semana: 'Sáb', dia: 19 }, { semana: 'Dom', dia: 20 }] },
 ];
 export const DATAS_2027 = '10, 12 e 13, 19 e 20 de junho de 2027';
-
-// Contagem: da meia-noite de 10 de junho ao fim de 20 de junho, hora de Lisboa (verão, +01:00)
-export const INICIO_2027 = Date.parse('2027-06-10T00:00:00+01:00');
-export const FIM_2027 = Date.parse('2027-06-21T00:00:00+01:00');
 
 // O cartaz do clube (2048×1137) e as versões leves para o ecrã
 export const CARTAZ_2027 = {
@@ -115,8 +112,6 @@ interface Equipa {
   nome?: string;
 }
 
-export const nomeDaEquipa = ({ clube, sufixo, nome }: Equipa) => nome ?? `${CLUBES[clube].nome}${sufixo ? ` ${sufixo}` : ''}`;
-
 // Equipas por escalão, pela ordem em que estavam na página antiga
 export const ESCALOES: { id: string; nome: string; equipas: Equipa[] }[] = [
   {
@@ -197,12 +192,26 @@ export const ESCALOES: { id: string; nome: string; equipas: Equipa[] }[] = [
   },
 ];
 
-const participantes = new Set(ESCALOES.flatMap((e) => e.equipas.map((q) => q.clube)));
+/*
+ * Contas sobre os clubes e escalões editáveis (cup:clubes): a gestão guarda os clubes
+ * numa lista, por isso o registo por chave reconstrói-se aqui.
+ */
 
-/** Clubes que jogaram pelo menos num escalão */
-export const LISTA_CLUBES = (Object.keys(CLUBES) as ChaveClube[]).filter((k) => participantes.has(k)).map((k) => CLUBES[k].nome);
+/** Os clubes por chave; uma chave que já não está na lista dá undefined */
+export const clubesPorChave = (clubes: ClubeCup[]): Partial<Record<string, ClubeCup>> =>
+  Object.fromEntries(clubes.map((c) => [c.chave, c]));
 
-export const TOTAL_EQUIPAS = ESCALOES.reduce((soma, e) => soma + e.equipas.length, 0);
+/** Nome da equipa: o próprio, ou o do clube com o sufixo; sem o clube na lista fica a chave */
+export const nomeDaEquipa = (porChave: Partial<Record<string, ClubeCup>>, { clube, sufixo, nome }: EscalaoCup['equipas'][number]) =>
+  nome ?? `${porChave[clube]?.nome ?? clube}${sufixo ? ` ${sufixo}` : ''}`;
+
+/** Clubes que jogaram pelo menos num escalão, pela ordem da lista */
+export function participantes({ clubes, escaloes }: { clubes: ClubeCup[]; escaloes: EscalaoCup[] }): ClubeCup[] {
+  const jogaram = new Set(escaloes.flatMap((e) => e.equipas.map((q) => q.clube)));
+  return clubes.filter((c) => jogaram.has(c.chave));
+}
+
+export const totalEquipas = (escaloes: EscalaoCup[]) => escaloes.reduce((soma, e) => soma + e.equipas.length, 0);
 
 /*
  * Patrocinadores da IV edição: primeiro o Grupo Tavfer, depois os patrocinadores

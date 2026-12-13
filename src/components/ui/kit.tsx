@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { caminhoInterno } from '@/lib/caminho';
 
 /*
  * KIT NOVA ÉPOCA: AD SÃO ROMÃO
@@ -70,7 +71,9 @@ const Alvo: React.FC<Destino & { className: string; children: React.ReactNode; l
   children,
   label,
 }) => {
-  if (to) return <Link to={to} className={className} aria-label={label} onClick={onClick}>{children}</Link>;
+  // O `to` pode vir da tabela conteudos: só caminhos do site chegam ao <Link>
+  const caminho = caminhoInterno(to);
+  if (caminho) return <Link to={caminho} className={className} aria-label={label} onClick={onClick}>{children}</Link>;
   if (href) {
     const externo = /^https?:/.test(href);
     return (

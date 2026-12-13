@@ -1,11 +1,13 @@
 import React from 'react';
 import { Band, Title } from '../ui/kit';
-import { TROFEUS, type DadosEquipa } from './dados';
+import { useEditavel } from '../../lib/conteudo';
+import { chaveEquipa } from '../../lib/reservas';
+import type { DadosEquipa } from './dados';
 import { Vazio } from './pecas';
 
 /** Separador Troféus: títulos e presenças do escalão, com as épocas */
 export const PainelTrofeus: React.FC<{ d: DadosEquipa }> = ({ d }) => {
-  const lista = TROFEUS[d.escalao.chave] ?? [];
+  const lista = useEditavel(chaveEquipa(d.escalao.slug)).trofeus;
   return (
     <Band tom="bone">
       <Title as="h3">Troféus</Title>

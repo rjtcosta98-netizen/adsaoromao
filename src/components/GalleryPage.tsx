@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { GALLERY_VIDEOS } from '../constants';
+import { useEditavel } from '../lib/conteudo';
 import { Btn, Chip, Title, Wrap } from './ui/kit';
 import { ordenarEscaloes, useAlbuns } from './galeria/albuns';
 import { CartaoAlbum } from './galeria/CartaoAlbum';
@@ -25,6 +25,7 @@ const CAMPO =
 export const GalleryPage: React.FC<GalleryPageProps> = () => {
   // As constantes, com os álbuns publicados na gestão quando chegam
   const { albuns: ALBUNS } = useAlbuns();
+  const totalVideos = useEditavel('videos').length;
   const ESCALOES = useMemo(() => ordenarEscaloes([...new Set(ALBUNS.map((a) => a.escalao).filter((e): e is string => !!e))]), [ALBUNS]);
   const EPOCAS = useMemo(() => [...new Set(ALBUNS.map((a) => a.epoca).filter((e): e is string => !!e))], [ALBUNS]);
   const TOTAL_FOTOS = ALBUNS.reduce((s, a) => s + a.fotos.length, 0);
@@ -79,7 +80,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = () => {
               <p className="mt-2.5 max-w-[58ch] text-base text-mut">
                 Reviva as grandes vitórias, o convívio da nossa comunidade e a garra dos nossos atletas, pela lente oficial do clube.{' '}
                 <span className="tabular-nums">{TOTAL_FOTOS}</span> fotos em <span className="tabular-nums">{ALBUNS.length}</span> álbuns e{' '}
-                <span className="tabular-nums">{GALLERY_VIDEOS.length}</span> vídeos.
+                <span className="tabular-nums">{totalVideos}</span> vídeos.
               </p>
             </div>
             <div className="flex gap-2.5">
@@ -126,7 +127,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = () => {
             {(
               [
                 ['albuns', 'Álbuns', filtrados.length],
-                ['videos', 'Vídeos', GALLERY_VIDEOS.length],
+                ['videos', 'Vídeos', totalVideos],
               ] as const
             ).map(([id, nome, n]) => (
               <button

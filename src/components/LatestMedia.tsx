@@ -1,7 +1,9 @@
 
 import React, { useState } from 'react';
 import { Camera, Play, X, ArrowRight } from 'lucide-react';
-import { GALLERY_ALBUMS, GALLERY_VIDEOS, GalleryVideo } from '../constants';
+import { GalleryVideo } from '../constants';
+import { useEditavel } from '../lib/conteudo';
+import { useAlbuns } from './galeria/albuns';
 
 interface LatestMediaProps {
   onNavigate: (page: string, id?: number) => void;
@@ -10,8 +12,8 @@ interface LatestMediaProps {
 export const LatestMedia: React.FC<LatestMediaProps> = ({ onNavigate }) => {
   const [activeVideo, setActiveVideo] = useState<GalleryVideo | null>(null);
 
-  const latestAlbums = GALLERY_ALBUMS.slice(0, 3);
-  const latestVideos = GALLERY_VIDEOS.slice(0, 4);
+  const latestAlbums = useAlbuns().albuns.slice(0, 3);
+  const latestVideos = useEditavel('videos').slice(0, 4);
 
   const openVideo = (video: GalleryVideo) => {
     setActiveVideo(video);
@@ -47,8 +49,8 @@ export const LatestMedia: React.FC<LatestMediaProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('album-detalhe', album.id)}
             >
               <img
-                src={album.coverImage}
-                alt={album.title}
+                src={album.capa}
+                alt={album.titulo}
                 loading="lazy"
                 width={600}
                 height={450}
@@ -60,18 +62,18 @@ export const LatestMedia: React.FC<LatestMediaProps> = ({ onNavigate }) => {
               {/* Badge */}
               <div className="absolute top-3 left-3 flex items-center gap-2">
                 <span className="bg-yellow-400 text-navy-900 text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg flex items-center gap-1.5">
-                  <Camera size={12} /> {album.photos.length} Fotos
+                  <Camera size={12} /> {album.fotos.length} Fotos
                 </span>
               </div>
 
               <div className="absolute bottom-0 left-0 w-full p-4 sm:p-5">
                 <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.22em] text-yellow-400">
-                  {album.subtitle}
+                  {album.competicao}
                 </span>
                 <h3 className="font-display font-bold text-sm sm:text-base md:text-lg text-white uppercase mb-1 leading-tight group-hover:text-yellow-400 transition-colors">
-                  {album.title}
+                  {album.titulo}
                 </h3>
-                <p className="text-gray-300 text-xs">{album.date}</p>
+                <p className="text-gray-300 text-xs">{album.data}</p>
                 <div className="mt-2 flex items-center gap-1.5 text-yellow-400 text-xs font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">
                   Ver Álbum <ArrowRight size={13} />
                 </div>
