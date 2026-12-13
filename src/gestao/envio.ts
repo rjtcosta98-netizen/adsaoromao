@@ -80,7 +80,8 @@ export async function enviarFicheiro(caminho: string, blob: Blob, progresso?: (f
  * de dados: se falhar, fica um ficheiro órfão no bucket, nunca uma fotografia partida no site.
  */
 export async function apagarFicheiros(caminhos: string[]): Promise<void> {
-  const validos = caminhos.filter(Boolean);
+  // '/images/...' do site e endereços completos (os da semente) não estão no bucket
+  const validos = caminhos.filter((c) => c && !c.startsWith('/') && !/^https?:\/\//i.test(c));
   if (!validos.length) return;
   try {
     await gestao.storage.from(BUCKET).remove(validos);

@@ -78,9 +78,9 @@ export function mensagemErro(erro: Partial<PostgrestError> | null | undefined): 
   return `Não foi possível guardar (erro ${codigo || 'desconhecido'}). Tenta outra vez.`;
 }
 
-type Resposta<T> = { data: T | null; error: PostgrestError | null };
+export type Resposta<T> = { data: T | null; error: PostgrestError | null };
 
-async function exigir<T>(consulta: PromiseLike<Resposta<T>>): Promise<T> {
+export async function exigir<T>(consulta: PromiseLike<Resposta<T>>): Promise<T> {
   let resposta: Resposta<T>;
   try {
     resposta = await consulta;
@@ -93,7 +93,7 @@ async function exigir<T>(consulta: PromiseLike<Resposta<T>>): Promise<T> {
 }
 
 /** Apagar devolve as linhas que saíram; nenhuma quer dizer que o RLS não deixou ou já não existia */
-async function apagarLinhas(consulta: PromiseLike<Resposta<{ id: number }[]>>): Promise<void> {
+export async function apagarLinhas(consulta: PromiseLike<Resposta<{ id: number }[]>>): Promise<void> {
   const linhas = await exigir(consulta);
   if (!linhas.length) throw new Error('Não foi possível apagar: já não existe ou a tua conta deixou de ter acesso.');
 }

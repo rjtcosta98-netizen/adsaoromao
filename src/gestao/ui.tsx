@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ChevronRight, ImageOff, Images, Loader2, LogOut, Newspaper, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronRight, Handshake, ImageOff, Images, Loader2, LogOut, Newspaper, ShoppingBag } from 'lucide-react';
 import { sair } from './sessao';
 
 /*
@@ -86,6 +86,7 @@ const SEPARADORES = [
   { para: `${BASE}/galeria`, rotulo: 'Galeria', Icone: Images },
   { para: `${BASE}/noticias`, rotulo: 'Notícias', Icone: Newspaper },
   { para: `${BASE}/loja`, rotulo: 'Loja', Icone: ShoppingBag },
+  { para: `${BASE}/parceiros`, rotulo: 'Parceiros', Icone: Handshake },
 ];
 
 function Separadores() {
@@ -94,7 +95,7 @@ function Separadores() {
       aria-label="Secções da gestão"
       className="fixed inset-x-0 bottom-0 z-30 bg-navy-950 pb-[env(safe-area-inset-bottom)] [--foco:#FFD700]"
     >
-      <ul className="mx-auto grid max-w-[520px] grid-cols-3">
+      <ul className="mx-auto grid max-w-[520px] grid-cols-4">
         {SEPARADORES.map(({ para, rotulo, Icone }) => (
           <li key={para}>
             <NavLink

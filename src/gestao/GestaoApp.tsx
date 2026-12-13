@@ -9,6 +9,8 @@ import { Noticias } from './Noticias';
 import { NoticiaEditor } from './Noticia';
 import { Loja } from './Loja';
 import { ProdutoEditor } from './Produto';
+import { Parceiros } from './Parceiros';
+import { ParceiroEditor } from './Parceiro';
 
 /**
  * Gestão do site pelo telemóvel (/adsromaoadmingestao). Sem ligações no site,
@@ -133,6 +135,9 @@ export default function GestaoApp() {
         <Route path="loja" element={<Loja />} />
         <Route path="loja/nova" element={<ProdutoEditor />} />
         <Route path="loja/:id" element={<ProdutoEditor />} />
+        <Route path="parceiros" element={<Parceiros />} />
+        <Route path="parceiros/novo" element={<ParceiroEditor />} />
+        <Route path="parceiros/:id" element={<ParceiroEditor />} />
         <Route path="*" element={<Navigate to="galeria" replace />} />
       </Routes>
     </Avisos>

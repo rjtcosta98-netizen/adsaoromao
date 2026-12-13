@@ -83,7 +83,7 @@ export interface FotoItem {
  * saem do bucket; as que se tiram só saem do bucket depois de guardar.
  * Sair a meio de guardar não apaga nada: a linha pode já apontar para elas.
  */
-export function useFotosDoItem(pasta: 'noticias' | 'produtos') {
+export function useFotosDoItem(pasta: 'noticias' | 'produtos' | 'parceiros') {
   const [fotos, setFotos] = useState<FotoItem[]>([]);
   const guardadas = useRef<string[]>([]);
   const porGuardar = useRef(new Set<string>());
