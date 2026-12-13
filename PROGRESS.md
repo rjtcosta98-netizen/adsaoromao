@@ -17,6 +17,19 @@ o que o site tem, mais uma aba Parceiros com os parceiros atuais e estados.
 - Parceiros: tabela `parceiros` (pública) + `parceiros_privado` (só gestores).
 - Tratamento dos logótipos (TRATADOS) passa a ser pelo ficheiro, não pelo nome.
 
+## Contrato (feito, commit 9ca311e)
+- src/lib/reservas.ts: RESERVAS por chave (o que o site mostra hoje) = semente, reserva e ponto de partida do editor.
+- src/lib/conteudo.ts: useConteudo() traz conteudos e migrado; useEditavel(chave); urlPublico deixa passar '/...' e http.
+- src/lib/juntar.ts (+ teste): base de dados por cima da reserva.
+
+## Agentes em paralelo (sem commits; eu junto e faço commit)
+- A: gestao_tudo_migration.sql (rever), scripts/semente/*, gestao_tudo_dados.sql
+- B1: conteudo.ts, DataContext, galeria/albuns.ts, loja, NewsDetailPage, patrocinadores/*, EventsSection, Sponsors, cup/Patrocinadores
+- B2: vídeos, equipas/*, clube/*, cup/* (menos Patrocinadores), inicio/Galeria, LatestMedia, EscaloesSection, inscricoes
+- C: gestao/parceiros.ts, Parceiros.tsx, Parceiro.tsx, FotosItem (pasta), envio.ts (ignorar caminhos fora do bucket)
+- D: gestao/conteudos.ts, editor/*, esquemas.ts, Mais.tsx, Conteudo.tsx, Produto «Novidade», textos das listas
+- Eu no fim: rotas em GestaoApp.tsx e separadores em ui.tsx (grid de 5), tsc, build, testes, revisão.
+
 ## Passos
 - [ ] 1. SQL: esquema (gestao_tudo_migration.sql) + gerador da semente (scripts) + gestao_tudo_dados.sql
 - [ ] 2. Site lê da base de dados: notícias, loja, álbuns, vídeos, parceiros, equipas, clube, Cup
