@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, SUPABASE_URL } from './supabase';
 import type { NewsItem, Product } from '../types';
+import { RESERVAS, juntar, type Chave, type Reservas } from './reservas';
 
 /**
  * Notícias, peças da loja e álbuns publicados pela gestão no telemóvel
@@ -15,9 +16,11 @@ import type { NewsItem, Product } from '../types';
 
 export const BUCKET = 'conteudo';
 
-/** Endereço público de um ficheiro do bucket */
+/** Endereço público de um ficheiro do bucket; '/images/...' do site e endereços completos passam como estão */
 export const urlPublico = (caminho: string) =>
-  `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${caminho.split('/').map(encodeURIComponent).join('/')}`;
+  caminho.startsWith('/') || /^https?:\/\//.test(caminho)
+    ? caminho
+    : `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${caminho.split('/').map(encodeURIComponent).join('/')}`;
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -125,6 +128,13 @@ export interface ConteudoRemoto {
   noticias: NewsItem[];
   produtos: Product[];
   albuns: AlbumBruto[];
+  /** Tabela conteudos, por chave (vídeos, plantéis, clube, Cup); vazio enquanto carrega ou se falhou */
+  conteudos: Record<string, unknown>;
+  /**
+   * A semente (gestao_tudo_dados.sql) já correu: a base de dados manda e as constantes
+   * deixam de se juntar. Antes dela, o site junta como sempre e nada se perde.
+   */
+  migrado: boolean;
 }
 
 // Sem resposta ao fim deste tempo, o site fica com as constantes
@@ -180,14 +190,18 @@ function carregarConteudo(): Promise<ConteudoRemoto> {
           .order('data', { ascending: false })
           .abortSignal(corte.signal),
       ),
-    ]).then(([noticias, produtos, albuns]) => {
+      linhas<{ chave: string; dados: unknown }>(supabase.from('conteudos').select('chave, dados').abortSignal(corte.signal)),
+    ]).then(([noticias, produtos, albuns, conteudos]) => {
       clearTimeout(relogio);
       const conteudo: ConteudoRemoto = {
         noticias: converter(noticias, paraNoticia),
         produtos: converter(produtos, paraProduto),
         albuns: converter(albuns, paraAlbum),
+        conteudos: Object.fromEntries((conteudos ?? []).map((c) => [c.chave, c.dados])),
+        migrado: !!conteudos?.length,
       };
       // Falhou alguma: a próxima montagem volta a tentar em vez de ficar presa ao erro.
+      // A tabela conteudos fica de fora: antes de gestao_tudo_migration.sql ainda não existe.
       if (!noticias || !produtos || !albuns) pedido = null;
       else pronto = conteudo;
       return conteudo;
@@ -199,7 +213,7 @@ function carregarConteudo(): Promise<ConteudoRemoto> {
 /** Vazio enquanto carrega e quando o Supabase não responde; `aCarregar` só no primeiro pedido */
 export function useConteudo() {
   const [estado, setEstado] = useState<ConteudoRemoto & { aCarregar: boolean }>(() =>
-    pronto ? { ...pronto, aCarregar: false } : { noticias: [], produtos: [], albuns: [], aCarregar: true },
+    pronto ? { ...pronto, aCarregar: false } : { noticias: [], produtos: [], albuns: [], conteudos: {}, migrado: false, aCarregar: true },
   );
 
   useEffect(() => {
@@ -216,4 +230,10 @@ export function useConteudo() {
   }, []);
 
   return estado;
+}
+
+/** Uma parte editável do site (vídeos, plantel, clube, Cup): a da gestão, ou a do código enquanto carrega ou se falhar */
+export function useEditavel<K extends Chave>(chave: K): Reservas[K] {
+  const { conteudos } = useConteudo();
+  return juntar(RESERVAS[chave], conteudos[chave]);
 }
